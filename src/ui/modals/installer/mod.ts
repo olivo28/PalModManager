@@ -6,4 +6,5 @@ export * from './diffModal';
 export * from './orphanFiles';
 export * from './single';
 export * from './batch';
+export * from './saveGameModal';
 

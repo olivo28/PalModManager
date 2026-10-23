@@ -10,3 +10,5 @@ export * from './workshop';
 export * from './saves';
 export * from './tools';
 export * from './crash';
+export * from './changelog';
+export * from './updater';

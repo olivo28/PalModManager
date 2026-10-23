@@ -128,7 +128,17 @@ pub fn analyze_zip(zip_path: &str) -> Result<ZipAnalysis, String> {
             || (fl.ends_with(".json") && (fl.contains("skelmesh") || fl.contains("matreplace") || fl.contains("altermatic")))
     });
 
-    let detected_type_pre = if is_hybrid {
+    let has_savegame = files.iter().any(|f| {
+        let fl = f.to_lowercase().replace('\\', "/");
+        fl.ends_with("level.sav")
+            || fl.ends_with("levelmeta.sav")
+            || (fl.contains("players/") && fl.ends_with(".sav"))
+            || fl.ends_with("worldoption.sav")
+    });
+
+    let detected_type_pre = if has_savegame {
+        DetectedModType::SaveGame
+    } else if is_hybrid {
         DetectedModType::Hybrid
     } else if has_altermatic {
         DetectedModType::Altermatic

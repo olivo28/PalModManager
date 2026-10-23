@@ -34,13 +34,22 @@ export function setupAboutModal(): void {
     });
   }
 
-  // Version label in footer trigger as well
+  // Version label in footer triggers In-App Changelog Viewer
   const versionBtn = mainDom.elMaybe('sidebar-version');
   if (versionBtn) {
     versionBtn.style.cursor = 'pointer';
-    versionBtn.title = 'About PalModManager';
+    versionBtn.title = 'PalModManager Changelog';
     versionBtn.addEventListener('click', () => {
-      openAboutModal();
+      import('./changelog').then((m) => m.openChangelogModal()).catch(() => {});
+    });
+  }
+
+  // Open full changelog from About modal tab
+  const openFullChangelogBtn = mainDom.elMaybe('about-open-full-changelog');
+  if (openFullChangelogBtn) {
+    openFullChangelogBtn.addEventListener('click', () => {
+      closeAboutModal();
+      import('./changelog').then((m) => m.openChangelogModal()).catch(() => {});
     });
   }
 
@@ -62,6 +71,13 @@ export function setupAboutModal(): void {
       btn.classList.add('active');
       const targetPane = document.getElementById(`about-pane-${tabName}`);
       if (targetPane) targetPane.style.display = 'block';
+
+      if (tabName === 'changelog') {
+        const container = mainDom.elMaybe('about-current-changelog-list');
+        if (container) {
+          import('./changelog').then((m) => m.renderCurrentVersionInElement(container)).catch(() => {});
+        }
+      }
     });
   });
 
@@ -77,6 +93,20 @@ export function setupAboutModal(): void {
   if (nexusBtn) {
     nexusBtn.addEventListener('click', () => {
       openUrl('https://www.nexusmods.com/palworld/mods/4549').catch(() => {});
+    });
+  }
+
+  const donateBtn = mainDom.elMaybe('about-btn-donate');
+  if (donateBtn) {
+    donateBtn.addEventListener('click', () => {
+      openUrl('https://ko-fi.com/olivo28').catch(() => {});
+    });
+  }
+
+  const discordBinanceBtn = mainDom.elMaybe('about-open-discord-binance');
+  if (discordBinanceBtn) {
+    discordBinanceBtn.addEventListener('click', () => {
+      openUrl('https://discord.gg/AHTDAUwm77').catch(() => {});
     });
   }
 }

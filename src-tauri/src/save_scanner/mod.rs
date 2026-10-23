@@ -4,6 +4,13 @@ pub mod discovery;
 pub mod deep_scan;
 pub mod repair;
 pub mod validator;
+pub mod world_installer;
+
+// Re-export world installer functions and models
+pub use world_installer::{
+    detect_steam_accounts, inspect_savegame_archive, install_savegame_archive,
+    SaveArchiveInspection, SaveInstallResult, SteamAccountOption,
+};
 
 // Re-export all models for seamless backward compatibility
 pub use models::*;

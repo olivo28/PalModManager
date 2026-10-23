@@ -6,6 +6,8 @@ import type {
   PmmWorldBackup,
   WorldCustomMeta,
   SaveBackupSnapshot,
+  SaveArchiveInspection,
+  SaveInstallResult,
 } from './types';
 
 export async function listSaveWorlds(customDir?: string, forceRefresh?: boolean): Promise<SaveWorldSummary[]> {
@@ -66,4 +68,20 @@ export async function getWorldCustomMeta(worldDir: string): Promise<WorldCustomM
 
 export async function inspectSnapshotDetails(worldDir: string, slotName: string): Promise<SaveBackupSnapshot> {
   return invoke('inspect_snapshot_details_cmd', { worldDir, slotName });
+}
+
+export async function inspectSavegameArchive(zipPath: string): Promise<SaveArchiveInspection> {
+  return invoke('inspect_savegame_archive_cmd', { zipPath });
+}
+
+export async function installSavegameArchive(
+  zipPath: string,
+  targetAccountId: string,
+  targetWorldId?: string
+): Promise<SaveInstallResult> {
+  return invoke('install_savegame_archive_cmd', {
+    zipPath,
+    targetAccountId,
+    targetWorldId: targetWorldId || null,
+  });
 }

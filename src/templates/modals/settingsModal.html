@@ -96,6 +96,31 @@
                 <button type="button" id="open-folder-profile" class="btn-secondary btn-with-icon" style="font-size:var(--text-xs, 11px);padding:calc(6px * var(--ui-scale, 1)) calc(8px * var(--ui-scale, 1));grid-column: span 2;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="pmm-icon pmm-icon-xs" stroke-width="2"><path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"/></svg><span data-i18n="settings.folder_profile">Active Profile Folder</span></button>
               </div>
             </div>
+
+            <!-- APPLICATION UPDATES -->
+            <div class="settings-section-card">
+              <div class="settings-card-header">
+                <span class="settings-card-title" data-i18n="settings.app_updates_title">Application Updates</span>
+              </div>
+              <div class="settings-hint font-size-11" data-i18n="settings.app_updates_hint">Manage automatic update checking and check for new releases of PalModManager.</div>
+              <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: var(--text-xs, 12px);">
+                  <input type="checkbox" id="setting-check-updates-on-startup" checked />
+                  <span data-i18n="settings.check_updates_on_startup">Automatically check for updates on startup</span>
+                </label>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <button type="button" id="setting-check-updates-now-btn" class="btn-secondary btn-with-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="pmm-icon pmm-icon-xs" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span data-i18n="settings.btn_check_updates_now">Check for Updates Now</span>
+                  </button>
+                  <span id="settings-update-status" style="font-size: var(--text-xs, 11px); color: var(--text-muted);"></span>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- TAB 2: NEXUS MODS -->

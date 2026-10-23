@@ -228,6 +228,8 @@ pub struct AppSettings {
     pub ue4ss_build_flavor: Option<String>,
     #[serde(default)]
     pub enable_crash_watcher: Option<bool>,
+    #[serde(default)]
+    pub check_app_updates_on_startup: Option<bool>,
 }
 
 
@@ -346,6 +348,7 @@ impl Default for AppData {
                 ue4ss_control_mode: Some("enabled_txt".to_string()),
                 ue4ss_build_flavor: Some("standard".to_string()),
                 enable_crash_watcher: Some(true),
+                check_app_updates_on_startup: Some(true),
             },
             profiles: Vec::new(),
             current_profile_id: "default".to_string(),

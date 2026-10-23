@@ -1,0 +1,124 @@
+<!-- SMART SAVEGAME / WORLD INSTALLER MODAL -->
+<div id="savegame-modal" class="modal-overlay">
+  <div class="modal" style="width: min(calc(720px * var(--ui-scale, 1)), 94vw); max-width: 94vw;">
+    <!-- HEADER -->
+    <div class="modal-header" style="align-items: flex-start; padding: calc(16px * var(--ui-scale, 1)) calc(20px * var(--ui-scale, 1));">
+      <div style="display: flex; align-items: center; gap: calc(14px * var(--ui-scale, 1));">
+        <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.25); display: flex; align-items: center; justify-content: center; color: #38bdf8;">
+          <svg class="pmm-icon pmm-icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+        </div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <h3 id="savegame-modal-title" style="margin: 0; font-size: var(--text-lg, 16px); font-weight: 700; color: var(--text-color);" data-i18n="save_installer.modal_title">Install SaveGame / World</h3>
+            <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); font-size: 10px; text-transform: uppercase; font-weight: 700;" data-i18n="save_installer.badge_world">World Archive</span>
+          </div>
+          <div style="font-size: var(--text-xs, 12px); color: var(--text-muted); margin-top: 3px;" data-i18n="save_installer.modal_subtitle">Inspect and safely extract Palworld world data into your active save slots.</div>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="savegame-modal-close-x" title="Close" data-i18n-title="common.close">
+        <svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- BODY -->
+    <div class="modal-body" style="padding: calc(18px * var(--ui-scale, 1)) calc(20px * var(--ui-scale, 1)); display: flex; flex-direction: column; gap: calc(16px * var(--ui-scale, 1)); overflow-y: auto; max-height: calc(75vh * var(--ui-scale, 1));">
+      <!-- ARCHIVE METADATA BANNER -->
+      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; background: var(--card-bg, rgba(255,255,255,0.03)); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px;">
+        <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
+          <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-muted);" data-i18n="save_installer.label_world_name">World Name / Source</span>
+          <span id="savegame-meta-name" style="font-size: 14px; font-weight: 700; color: var(--text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Unknown World</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-muted);" data-i18n="save_installer.label_players">Players Saved</span>
+          <span id="savegame-meta-players" style="font-size: 14px; font-weight: 700; color: #38bdf8;">0 Profiles</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-muted);" data-i18n="save_installer.label_files">Total Files</span>
+          <span id="savegame-meta-files" style="font-size: 14px; font-weight: 700; color: var(--text-muted);">0 Files</span>
+        </div>
+      </div>
+
+      <!-- ACCOUNT SELECTOR -->
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <label for="savegame-account-select" style="font-size: var(--text-sm, 13px); font-weight: 600; color: var(--text-color);" data-i18n="save_installer.target_account">Target Steam Account</label>
+        <select id="savegame-account-select" class="form-select" style="width: 100%; padding: 8px 12px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-color); font-size: 13px;">
+          <!-- Options injected dynamically -->
+        </select>
+        <span id="savegame-account-path" style="font-size: 11px; color: var(--text-muted); font-family: monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
+      </div>
+
+      <!-- MODE SELECTION -->
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <span style="font-size: var(--text-sm, 13px); font-weight: 600; color: var(--text-color);" data-i18n="save_installer.install_mode">Installation Mode</span>
+
+        <!-- OPTION 1: CREATE NEW SLOT (RECOMMENDED) -->
+        <label class="mode-card active" id="savegame-mode-new-label" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.05); border-radius: 8px; cursor: pointer;">
+          <input type="radio" name="savegame-install-mode" id="savegame-mode-new" value="new" checked style="margin-top: 3px;" />
+          <div style="display: flex; flex-direction: column; gap: 3px; flex: 1;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span style="font-size: 13px; font-weight: 700; color: var(--text-color);" data-i18n="save_installer.mode_new_title">Create New Isolated World Slot</span>
+              <span class="badge" style="background: rgba(34, 197, 94, 0.15); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.3); font-size: 10px;" data-i18n="save_installer.badge_recommended">Recommended</span>
+            </div>
+            <span style="font-size: 12px; color: var(--text-muted);" data-i18n="save_installer.mode_new_desc">Generates a unique world GUID. Zero risk of modifying or overwriting your current saves.</span>
+            <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 11px; color: #38bdf8;">
+              <span data-i18n="save_installer.assigned_guid">New World GUID:</span>
+              <code id="savegame-preview-guid" style="background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; font-family: monospace;">AUTO-GENERATING...</code>
+            </div>
+          </div>
+        </label>
+
+        <!-- OPTION 2: OVERWRITE EXISTING -->
+        <label class="mode-card" id="savegame-mode-overwrite-label" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid var(--border-color); background: var(--card-bg, rgba(255,255,255,0.02)); border-radius: 8px; cursor: pointer;">
+          <input type="radio" name="savegame-install-mode" id="savegame-mode-overwrite" value="overwrite" style="margin-top: 3px;" />
+          <div style="display: flex; flex-direction: column; gap: 6px; flex: 1;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span style="font-size: 13px; font-weight: 700; color: var(--text-color);" data-i18n="save_installer.mode_overwrite_title">Overwrite an Existing World</span>
+              <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 10px;" data-i18n="save_installer.badge_backup">Auto Safety Backup</span>
+            </div>
+            <span style="font-size: 12px; color: var(--text-muted);" data-i18n="save_installer.mode_overwrite_desc">Replaces world files in an existing slot. PalModManager will automatically zip and back up your world before replacing.</span>
+
+            <div id="savegame-overwrite-picker" style="display: none; margin-top: 6px;">
+              <select id="savegame-existing-world-select" class="form-select" style="width: 100%; padding: 8px 12px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-color); font-size: 13px;">
+                <!-- Populated with existing worlds -->
+              </select>
+            </div>
+          </div>
+        </label>
+      </div>
+
+      <!-- PROGRESS / STATUS SECTION -->
+      <div id="savegame-status-box" style="display: none; padding: 12px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 6px; align-items: center; gap: 10px;">
+        <div class="spinner" style="width: 16px; height: 16px; border: 2px solid rgba(56, 189, 248, 0.3); border-top-color: #38bdf8; border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+        <span id="savegame-status-text" style="font-size: 12px; font-weight: 600; color: #38bdf8;" data-i18n="save_installer.extracting">Extracting world files into save directory...</span>
+      </div>
+
+      <!-- SUCCESS RESULT BANNER -->
+      <div id="savegame-success-box" style="display: none; padding: 14px; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 8px; flex-direction: column; gap: 6px;">
+        <div style="display: flex; align-items: center; gap: 8px; color: #22c55e; font-weight: 700; font-size: 14px;">
+          <svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          <span data-i18n="save_installer.success_title">World Installed Successfully!</span>
+        </div>
+        <span id="savegame-success-message" style="font-size: 12px; color: var(--text-color);">The world has been safely extracted and is ready to play.</span>
+        <span id="savegame-backup-note" style="font-size: 11px; color: #f59e0b; display: none;"></span>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="modal-footer" style="padding: calc(12px * var(--ui-scale, 1)) calc(20px * var(--ui-scale, 1)); display: flex; justify-content: flex-end; gap: 10px;">
+      <button id="savegame-btn-cancel" class="btn btn-secondary" data-i18n="common.cancel">Cancel</button>
+      <button id="savegame-btn-open-folder" class="btn btn-secondary" style="display: none;" data-i18n="save_installer.btn_open_folder">Open World Folder</button>
+      <button id="savegame-btn-confirm" class="btn btn-primary" style="display: flex; align-items: center; gap: 6px;">
+        <svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span id="savegame-btn-confirm-text" data-i18n="save_installer.btn_install">Install World</span>
+      </button>
+    </div>
+  </div>
+</div>

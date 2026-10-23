@@ -120,6 +120,13 @@ async function handleInstallFromPath(zipPath: string): Promise<void> {
     setModalStatus(t('installer.status_analyzing'));
     const analysis = await analyzeZip(zipPath);
 
+    if (analysis.detectedType === 'savegame') {
+      closeInstallModal();
+      const { openSaveGameInstallerModal } = await import('../ui/modal');
+      await openSaveGameInstallerModal(zipPath, analysis);
+      return;
+    }
+
     let existingMod: { id: string; name: string; version: string } | null = null;
     try {
       const checkResult = await checkModExistsCommand(zipPath);

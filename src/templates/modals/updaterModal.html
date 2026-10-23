@@ -1,0 +1,97 @@
+<!-- IN-APP UPDATER MODAL -->
+<div id="updater-modal" class="modal-overlay">
+  <div class="modal updater-modal-box">
+    <!-- MODAL HEADER -->
+    <div class="modal-header updater-header">
+      <div class="updater-header-left">
+        <div class="updater-header-icon">
+          <svg class="pmm-icon pmm-icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+        </div>
+        <div class="updater-header-titles">
+          <div class="updater-title-row">
+            <h3 class="updater-title" data-i18n="updater.title">Software Update Available</h3>
+            <span id="updater-platform-badge" class="updater-platform-badge">Windows Setup (x64)</span>
+          </div>
+          <div class="updater-subtitle" data-i18n="updater.subtitle">A newer version of PalModManager is ready to download and install.</div>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="updater-modal-close-x" title="Close" data-i18n-title="common.close">
+        <svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- VERSION BANNER -->
+    <div class="updater-version-banner">
+      <div class="updater-version-card current">
+        <span class="updater-version-label" data-i18n="updater.current_version">Installed</span>
+        <span id="updater-current-version-tag" class="updater-version-value">v1.7.3</span>
+      </div>
+      <div class="updater-version-arrow">
+        <svg class="pmm-icon pmm-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+      </div>
+      <div class="updater-version-card latest">
+        <span class="updater-version-label" data-i18n="updater.latest_version">New Release</span>
+        <span id="updater-latest-version-tag" class="updater-version-value">v1.7.4</span>
+      </div>
+      <div class="updater-release-meta">
+        <span id="updater-release-date" class="updater-date-badge">2026-10-23</span>
+      </div>
+    </div>
+
+    <!-- RELEASE NOTES CONTAINER -->
+    <div class="updater-body">
+      <div class="updater-notes-header">
+        <span class="updater-notes-title" data-i18n="updater.release_notes_title">Release Notes</span>
+        <button id="updater-view-release-btn" class="updater-link-btn" title="Open Release on GitHub">
+          <svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+          <span data-i18n="updater.view_on_github">View on GitHub</span>
+        </button>
+      </div>
+      <div id="updater-release-notes" class="updater-release-notes-scroll">
+        <!-- Rendered markdown or release note items -->
+      </div>
+
+      <!-- PROGRESS & STATUS SECTION (Shown during downloading/installing) -->
+      <div id="updater-progress-container" class="updater-progress-section hidden">
+        <div class="updater-progress-header">
+          <span id="updater-status-message" class="updater-status-message" data-i18n="updater.status_downloading">Downloading update package...</span>
+          <span id="updater-progress-percent" class="updater-progress-percent">0%</span>
+        </div>
+        <div class="updater-progress-track">
+          <div id="updater-progress-bar" class="updater-progress-bar" style="width: 0%;"></div>
+        </div>
+        <div class="updater-progress-details">
+          <span id="updater-progress-stats" class="updater-progress-stats">0.0 MB / 0.0 MB</span>
+          <span id="updater-progress-speed" class="updater-progress-speed">0.0 MB/s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL FOOTER -->
+    <div class="modal-footer updater-footer">
+      <button id="updater-btn-later" class="btn btn-secondary updater-btn-cancel" data-i18n="updater.btn_later">Remind Me Later</button>
+      <button id="updater-btn-action" class="btn btn-primary updater-btn-install">
+        <svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span id="updater-btn-action-text" data-i18n="updater.btn_update_now">Update Now</span>
+      </button>
+    </div>
+  </div>
+</div>

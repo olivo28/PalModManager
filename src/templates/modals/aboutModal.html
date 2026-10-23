@@ -1,15 +1,23 @@
 <!-- ABOUT & LEGAL MODAL -->
 <div id="about-modal" class="modal-overlay">
-  <div class="modal" style="width: min(calc(720px * var(--ui-scale, 1)), 94vw); max-width: 94vw; max-height: 88vh; display: flex; flex-direction: column;">
-    <div class="modal-header" style="border-bottom: 1px solid var(--border); padding: calc(14px * var(--ui-scale, 1)) calc(18px * var(--ui-scale, 1));">
+  <div class="modal"
+    style="width: min(calc(720px * var(--ui-scale, 1)), 94vw); max-width: 94vw; max-height: 88vh; display: flex; flex-direction: column;">
+    <div class="modal-header"
+      style="border-bottom: 1px solid var(--border); padding: calc(14px * var(--ui-scale, 1)) calc(18px * var(--ui-scale, 1));">
       <div style="display: flex; align-items: center; gap: calc(12px * var(--ui-scale, 1));">
-        <img src="/src/assets/logo.png" alt="PMM" style="width: calc(32px * var(--ui-scale, 1)); height: calc(32px * var(--ui-scale, 1)); object-fit: contain;" />
+        <img src="/src/assets/logo.png" alt="PMM"
+          style="width: calc(32px * var(--ui-scale, 1)); height: calc(32px * var(--ui-scale, 1)); object-fit: contain;" />
         <div>
-          <h3 style="margin: 0; font-size: var(--text-lg, 16px); font-weight: 700; color: var(--text-primary);" data-i18n="about.title">About PalModManager</h3>
-          <div style="font-size: var(--text-xs, 11px); color: var(--text-muted);" data-i18n="about.subtitle">Mod Manager & Developer Toolkit for Palworld</div>
+          <h3 style="margin: 0; font-size: var(--text-lg, 16px); font-weight: 700; color: var(--text-primary);"
+            data-i18n="about.title">About PalModManager</h3>
+          <div style="font-size: var(--text-xs, 11px); color: var(--text-muted);" data-i18n="about.subtitle">Mod Manager
+            & Developer Toolkit for Palworld</div>
         </div>
       </div>
-      <button class="modal-close-btn" id="about-modal-close-x"><svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <button class="modal-close-btn" id="about-modal-close-x"><svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg></button>
     </div>
 
     <div class="about-tabs-bar">
@@ -18,50 +26,115 @@
       <button class="about-tab-btn" data-about-tab="eula" data-i18n="about.tab_eula">Terms & EULA</button>
       <button class="about-tab-btn" data-about-tab="license" data-i18n="about.tab_license">License</button>
       <button class="about-tab-btn" data-about-tab="credits" data-i18n="about.tab_credits">Credits</button>
+      <button class="about-tab-btn" data-about-tab="changelog" data-i18n="about.tab_changelog">Changelog</button>
     </div>
 
-    <div class="modal-body" id="about-modal-body" style="padding: calc(18px * var(--ui-scale, 1)); overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: calc(16px * var(--ui-scale, 1)); font-size: var(--text-base, 13px); line-height: 1.6; color: var(--text-secondary);">
+    <div class="modal-body" id="about-modal-body"
+      style="padding: calc(18px * var(--ui-scale, 1)); overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: calc(16px * var(--ui-scale, 1)); font-size: var(--text-base, 13px); line-height: 1.6; color: var(--text-secondary);">
       <!-- OVERVIEW TAB -->
       <div class="about-tab-pane" id="about-pane-overview">
-        <div style="display: flex; gap: calc(20px * var(--ui-scale, 1)); align-items: center; background: var(--bg-secondary); padding: calc(18px * var(--ui-scale, 1)); border-radius: 8px; border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.25);">
-          <img src="/src/assets/logo.png" alt="PMM" style="width: calc(72px * var(--ui-scale, 1)); height: calc(72px * var(--ui-scale, 1)); object-fit: contain; filter: drop-shadow(0 4px 14px rgba(0,188,255,0.35));" />
+        <div
+          style="display: flex; gap: calc(20px * var(--ui-scale, 1)); align-items: center; background: var(--bg-secondary); padding: calc(18px * var(--ui-scale, 1)); border-radius: 8px; border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.25);">
+          <img src="/src/assets/logo.png" alt="PMM"
+            style="width: calc(72px * var(--ui-scale, 1)); height: calc(72px * var(--ui-scale, 1)); object-fit: contain; filter: drop-shadow(0 4px 14px rgba(0,188,255,0.35));" />
           <div style="display: flex; flex-direction: column; gap: calc(5px * var(--ui-scale, 1));">
-            <div style="font-size: calc(20px * var(--ui-scale, 1)); font-weight: 800; color: var(--text-primary); letter-spacing: 0.5px;">PalModManager</div>
-            <div style="font-size: var(--text-sm, 12px); color: var(--accent); font-weight: 700;"><span data-i18n="about.version_label">Version:</span> v1.7.3</div>
-            <div style="font-size: var(--text-sm, 12px); color: var(--text-primary); font-weight: 600;"><span data-i18n="about.author_label" style="color:var(--text-muted); font-weight:normal;">Developer:</span> Olivo28</div>
-            <div style="font-size: var(--text-sm, 12px); color: var(--text-muted);"><span data-i18n="about.license_label">License:</span> MIT (Open Source)</div>
+            <div
+              style="font-size: calc(20px * var(--ui-scale, 1)); font-weight: 800; color: var(--text-primary); letter-spacing: 0.5px;">
+              PalModManager</div>
+            <div style="font-size: var(--text-sm, 12px); color: var(--accent); font-weight: 700;"><span
+                data-i18n="about.version_label">Version:</span> v1.7.3</div>
+            <div style="font-size: var(--text-sm, 12px); color: var(--text-primary); font-weight: 600;"><span
+                data-i18n="about.author_label" style="color:var(--text-muted); font-weight:normal;">Developer:</span>
+              Olivo28</div>
+            <div style="font-size: var(--text-sm, 12px); color: var(--text-muted);"><span
+                data-i18n="about.license_label">License:</span> MIT (Open Source)</div>
           </div>
         </div>
 
         <div style="display: flex; gap: calc(12px * var(--ui-scale, 1)); margin-top: calc(14px * var(--ui-scale, 1));">
-          <button id="about-open-github" class="btn-secondary" style="flex: 1; padding: calc(8px * var(--ui-scale, 1)) calc(12px * var(--ui-scale, 1)); display: flex; align-items: center; justify-content: center; gap: calc(8px * var(--ui-scale, 1)); font-size: var(--text-sm, 12px); font-weight: 600;">
-            <svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          <button id="about-open-github" class="btn-secondary"
+            style="flex: 1; padding: calc(8px * var(--ui-scale, 1)) calc(12px * var(--ui-scale, 1)); display: flex; align-items: center; justify-content: center; gap: calc(8px * var(--ui-scale, 1)); font-size: var(--text-sm, 12px); font-weight: 600;">
+            <svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24">
+              <path
+                d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+              <path d="M9 18c-4.51 2-5-2-7-2" />
+            </svg>
             <span data-i18n="about.github_repo">GitHub Repository</span>
           </button>
-          <button id="about-open-nexus" class="btn-secondary" style="flex: 1; padding: calc(8px * var(--ui-scale, 1)) calc(12px * var(--ui-scale, 1)); display: flex; align-items: center; justify-content: center; gap: calc(8px * var(--ui-scale, 1)); font-size: var(--text-sm, 12px); font-weight: 600;">
-            <svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          <button id="about-open-nexus" class="btn-secondary"
+            style="flex: 1; padding: calc(8px * var(--ui-scale, 1)) calc(12px * var(--ui-scale, 1)); display: flex; align-items: center; justify-content: center; gap: calc(8px * var(--ui-scale, 1)); font-size: var(--text-sm, 12px); font-weight: 600;">
+            <svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+              <path d="M2 12h20" />
+            </svg>
             <span data-i18n="about.nexus_page">Nexus Mods Page</span>
+          </button>
+        </div>
+
+        <!-- DONATION / SUPPORT CARD -->
+        <div class="about-support-card">
+          <div class="about-support-left">
+            <div class="about-support-badge">
+              <svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+              </svg>
+            </div>
+            <div class="about-support-info">
+              <div class="about-support-title" data-i18n="about.support_title">Support the Project</div>
+              <div class="about-support-desc" data-i18n="about.support_desc">PalModManager is completely free and open source. If you love the tool and want to support its ongoing development, consider buying a coffee!</div>
+              <div class="about-support-binance">
+                <span data-i18n="about.support_binance_hint">Prefer Binance Pay?</span>
+                <button id="about-open-discord-binance" class="about-support-link-btn" title="Contact on Discord" data-i18n-title="about.support_discord_title">
+                  <svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                  </svg>
+                  <span data-i18n="about.support_binance_link">Contact on Discord for QR</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <button id="about-btn-donate" class="btn-secondary about-support-btn" title="Support Olivo28 on Ko-fi"
+            data-i18n-title="about.support_btn_title">
+            <svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8h1a4 4 0 0 1 0 8h-1" />
+              <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" />
+              <line x1="6" y1="1" x2="6" y2="4" />
+              <line x1="10" y1="1" x2="10" y2="4" />
+              <line x1="14" y1="1" x2="14" y2="4" />
+            </svg>
+            <span data-i18n="about.support_btn">Buy me a coffee</span>
           </button>
         </div>
       </div>
 
       <!-- DISCLAIMER TAB -->
       <div class="about-tab-pane" id="about-pane-disclaimer" style="display: none;">
-        <div style="background: var(--warning-dim); border: 1px solid var(--warning-dim); border-radius: 8px; padding: calc(14px * var(--ui-scale, 1)) calc(16px * var(--ui-scale, 1)); margin-bottom: calc(12px * var(--ui-scale, 1));">
-          <h4 style="margin: 0 0 calc(8px * var(--ui-scale, 1)); color: var(--warning); font-size: var(--text-md, 14px); font-weight: 700;" data-i18n="about.disclaimer_title">Legal Disclaimer & Trademarks</h4>
+        <div
+          style="background: var(--warning-dim); border: 1px solid var(--warning-dim); border-radius: 8px; padding: calc(14px * var(--ui-scale, 1)) calc(16px * var(--ui-scale, 1)); margin-bottom: calc(12px * var(--ui-scale, 1));">
+          <h4
+            style="margin: 0 0 calc(8px * var(--ui-scale, 1)); color: var(--warning); font-size: var(--text-md, 14px); font-weight: 700;"
+            data-i18n="about.disclaimer_title">Legal Disclaimer & Trademarks</h4>
           <p style="margin: 0 0 calc(10px * var(--ui-scale, 1));" data-i18n="about.disclaimer_text_1"></p>
           <p style="margin: 0;" data-i18n="about.disclaimer_text_2"></p>
         </div>
-        <div style="background: var(--info-dim); border: 1px solid var(--info-dim); border-radius: 8px; padding: calc(14px * var(--ui-scale, 1)) calc(16px * var(--ui-scale, 1));">
-          <h4 style="margin: 0 0 calc(8px * var(--ui-scale, 1)); color: var(--info); font-size: var(--text-md, 14px); font-weight: 700;" data-i18n="about.nexus_policy_title">Nexus Mods Policy Compliance</h4>
+        <div
+          style="background: var(--info-dim); border: 1px solid var(--info-dim); border-radius: 8px; padding: calc(14px * var(--ui-scale, 1)) calc(16px * var(--ui-scale, 1));">
+          <h4
+            style="margin: 0 0 calc(8px * var(--ui-scale, 1)); color: var(--info); font-size: var(--text-md, 14px); font-weight: 700;"
+            data-i18n="about.nexus_policy_title">Nexus Mods Policy Compliance</h4>
           <p style="margin: 0;" data-i18n="about.nexus_policy_text"></p>
         </div>
       </div>
 
       <!-- EULA TAB -->
       <div class="about-tab-pane" id="about-pane-eula" style="display: none;">
-        <div style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: calc(16px * var(--ui-scale, 1));">
-          <h4 style="margin: 0 0 calc(10px * var(--ui-scale, 1)); color: var(--text-primary); font-size: var(--text-md, 14px); font-weight: 700;" data-i18n="about.eula_title">User Responsibility & Usage Terms</h4>
+        <div
+          style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: calc(16px * var(--ui-scale, 1));">
+          <h4
+            style="margin: 0 0 calc(10px * var(--ui-scale, 1)); color: var(--text-primary); font-size: var(--text-md, 14px); font-weight: 700;"
+            data-i18n="about.eula_title">User Responsibility & Usage Terms</h4>
           <p style="margin: 0 0 calc(12px * var(--ui-scale, 1));" data-i18n="about.eula_text_1"></p>
           <p style="margin: 0; color: var(--warning); font-weight: 600;" data-i18n="about.eula_text_2"></p>
         </div>
@@ -69,10 +142,14 @@
 
       <!-- LICENSE TAB -->
       <div class="about-tab-pane" id="about-pane-license" style="display: none;">
-        <div style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: calc(16px * var(--ui-scale, 1));">
-          <h4 style="margin: 0 0 calc(10px * var(--ui-scale, 1)); color: var(--text-primary); font-size: var(--text-md, 14px); font-weight: 700;" data-i18n="about.license_title">Software License & Distribution Terms</h4>
+        <div
+          style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: calc(16px * var(--ui-scale, 1));">
+          <h4
+            style="margin: 0 0 calc(10px * var(--ui-scale, 1)); color: var(--text-primary); font-size: var(--text-md, 14px); font-weight: 700;"
+            data-i18n="about.license_title">Software License & Distribution Terms</h4>
           <p style="margin: 0 0 calc(12px * var(--ui-scale, 1));" data-i18n="about.license_text"></p>
-          <pre style="margin: 0; font-family: monospace; font-size: var(--text-xs, 11px); padding: calc(10px * var(--ui-scale, 1)); background: var(--bg-primary); border: 1px solid var(--border); border-radius: 4px; overflow-x: auto; color: var(--text-muted); line-height: 1.5;">
+          <pre
+            style="margin: 0; font-family: monospace; font-size: var(--text-xs, 11px); padding: calc(10px * var(--ui-scale, 1)); background: var(--bg-primary); border: 1px solid var(--border); border-radius: 4px; overflow-x: auto; color: var(--text-muted); line-height: 1.5;">
 PalModManager License
 
 Copyright (c) 2026 Olivo28
@@ -95,46 +172,89 @@ subject to the following conditions:
 
       <!-- CREDITS TAB -->
       <div class="about-tab-pane" id="about-pane-credits" style="display: none;">
-        <div style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: calc(16px * var(--ui-scale, 1));">
-          <h4 style="margin: 0 0 calc(12px * var(--ui-scale, 1)); color: var(--text-primary); font-size: var(--text-md, 14px); font-weight: 700;" data-i18n="about.credits_title">Credits</h4>
-          <div id="about-credits-list" style="display: flex; flex-direction: column; gap: calc(10px * var(--ui-scale, 1)); font-size: var(--text-sm, 12px); line-height: 1.6;">
+        <div
+          style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: calc(16px * var(--ui-scale, 1));">
+          <h4
+            style="margin: 0 0 calc(12px * var(--ui-scale, 1)); color: var(--text-primary); font-size: var(--text-md, 14px); font-weight: 700;"
+            data-i18n="about.credits_title">Credits</h4>
+          <div id="about-credits-list"
+            style="display: flex; flex-direction: column; gap: calc(10px * var(--ui-scale, 1)); font-size: var(--text-sm, 12px); line-height: 1.6;">
             <div style="display: flex; gap: calc(8px * var(--ui-scale, 1)); align-items: flex-start;">
               <span style="color: var(--accent); font-weight: bold;">•</span>
-              <div><strong style="color: var(--text-primary);">Pocketpair, Inc.:</strong> <span data-i18n="about.credit_pocketpair">Creators and developers of Palworld.</span></div>
+              <div><strong style="color: var(--text-primary);">Pocketpair, Inc.:</strong> <span
+                  data-i18n="about.credit_pocketpair">Creators and developers of Palworld.</span></div>
             </div>
             <div style="display: flex; gap: calc(8px * var(--ui-scale, 1)); align-items: flex-start;">
               <span style="color: var(--accent); font-weight: bold;">•</span>
               <div style="display: flex; align-items: center; gap: calc(6px * var(--ui-scale, 1)); flex-wrap: wrap;">
-                <img src="/palschema.png" alt="PalSchema" style="width: calc(15px * var(--ui-scale, 1)); height: calc(15px * var(--ui-scale, 1)); object-fit: contain; vertical-align: middle;" />
-                <strong style="color: var(--text-primary);">Okaetsu:</strong> <span data-i18n="about.credit_okaetsu">Creator of PalSchema and maintainer of the dedicated UE4SS Palworld fork.</span>
+                <img src="/palschema.png" alt="PalSchema"
+                  style="width: calc(15px * var(--ui-scale, 1)); height: calc(15px * var(--ui-scale, 1)); object-fit: contain; vertical-align: middle;" />
+                <strong style="color: var(--text-primary);">Okaetsu:</strong> <span
+                  data-i18n="about.credit_okaetsu">Creator of PalSchema and maintainer of the dedicated UE4SS Palworld
+                  fork.</span>
               </div>
             </div>
             <div style="display: flex; gap: calc(8px * var(--ui-scale, 1)); align-items: flex-start;">
               <span style="color: var(--accent); font-weight: bold;">•</span>
-              <div><strong style="color: var(--text-primary);">Truman Kilen (trumank):</strong> <span data-i18n="about.credit_trumank">Creator of retoc and repak, open-source Unreal Engine archive and IoStore tools.</span></div>
+              <div><strong style="color: var(--text-primary);">Truman Kilen (trumank):</strong> <span
+                  data-i18n="about.credit_trumank">Creator of retoc and repak, open-source Unreal Engine archive and
+                  IoStore tools.</span></div>
             </div>
             <div style="display: flex; gap: calc(8px * var(--ui-scale, 1)); align-items: flex-start;">
               <span style="color: var(--accent); font-weight: bold;">•</span>
-              <div><strong style="color: var(--text-primary);">UE4SS Team:</strong> <span data-i18n="about.credit_ue4ss">The original creators and developers of Unreal Engine 4/5 Scripting System.</span></div>
+              <div><strong style="color: var(--text-primary);">UE4SS Team:</strong> <span
+                  data-i18n="about.credit_ue4ss">The original creators and developers of Unreal Engine 4/5 Scripting
+                  System.</span></div>
             </div>
             <div style="display: flex; gap: calc(8px * var(--ui-scale, 1)); align-items: flex-start;">
               <span style="color: var(--accent); font-weight: bold;">•</span>
-              <div><strong style="color: var(--text-primary);">Valve Corporation:</strong> <span data-i18n="about.credit_valve">Creators of Steam and the Steam Workshop platform.</span></div>
+              <div><strong style="color: var(--text-primary);">Valve Corporation:</strong> <span
+                  data-i18n="about.credit_valve">Creators of Steam and the Steam Workshop platform.</span></div>
             </div>
             <div style="display: flex; gap: calc(8px * var(--ui-scale, 1)); align-items: flex-start;">
               <span style="color: var(--accent); font-weight: bold;">•</span>
-              <div><strong style="color: var(--text-primary);">Nexus Mods:</strong> <span data-i18n="about.credit_nexus">For providing the modding platform and public API for the community.</span></div>
+              <div><strong style="color: var(--text-primary);">Nexus Mods:</strong> <span
+                  data-i18n="about.credit_nexus">For providing the modding platform and public API for the
+                  community.</span></div>
             </div>
             <div style="display: flex; gap: calc(8px * var(--ui-scale, 1)); align-items: flex-start;">
               <span style="color: var(--accent); font-weight: bold;">•</span>
-              <div><strong style="color: var(--text-primary);">Palworld Modding Community:</strong> <span data-i18n="about.credit_community">All mod authors, creators, testers, and players supporting the ecosystem.</span></div>
+              <div><strong style="color: var(--text-primary);">Palworld Modding Community:</strong> <span
+                  data-i18n="about.credit_community">All mod authors, creators, testers, and players supporting the
+                  ecosystem.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHANGELOG TAB -->
+      <div class="about-tab-pane" id="about-pane-changelog" style="display: none;">
+        <div style="background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: calc(18px * var(--ui-scale, 1)); display: flex; flex-direction: column; gap: calc(14px * var(--ui-scale, 1));">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: calc(10px * var(--ui-scale, 1));">
+            <div>
+              <h4 style="margin: 0; color: var(--text-primary); font-size: var(--text-md, 14px); font-weight: 700;" data-i18n="about.changelog_preview_title">Release Notes & History</h4>
+              <div style="font-size: var(--text-xs, 11px); color: var(--text-muted); margin-top: 2px;" data-i18n="about.changelog_preview_desc">Browse updates, features, and fixes across all PalModManager releases</div>
+            </div>
+            <button id="about-open-full-changelog" class="btn-primary" style="display: inline-flex; align-items: center; gap: calc(6px * var(--ui-scale, 1)); font-size: var(--text-xs, 12px); font-weight: 600; padding: calc(6px * var(--ui-scale, 1)) calc(12px * var(--ui-scale, 1));">
+              <svg class="pmm-icon pmm-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+              <span data-i18n="about.changelog_view_full">Open Full Changelog</span>
+            </button>
+          </div>
+          <div id="about-changelog-summary" style="display: flex; flex-direction: column; gap: calc(8px * var(--ui-scale, 1)); border-top: 1px solid var(--border); padding-top: calc(12px * var(--ui-scale, 1)); max-height: calc(340px * var(--ui-scale, 1)); overflow-y: auto;">
+            <div id="about-current-changelog-list" class="changelog-content-list">
+              <div class="changelog-loading" data-i18n="changelog.loading">Loading release notes...</div>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="modal-footer" style="border-top: 1px solid var(--border); padding: calc(12px * var(--ui-scale, 1)) calc(20px * var(--ui-scale, 1));">
+    <div class="modal-footer"
+      style="border-top: 1px solid var(--border); padding: calc(12px * var(--ui-scale, 1)) calc(20px * var(--ui-scale, 1));">
       <button id="about-modal-close" class="btn-primary" data-i18n="common.close">Close</button>
     </div>
   </div>

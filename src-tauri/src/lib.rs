@@ -30,6 +30,8 @@ pub mod system_open;
 pub mod game_detector;
 pub mod diagnostics;
 pub mod palschema;
+pub mod updater;
+
 
 use commands::mod_commands;
 use commands::settings_commands;
@@ -54,6 +56,7 @@ use commands::config_archive;
 use commands::resource_commands;
 use commands::pak_tweaker;
 use commands::fomod;
+use commands::changelog_commands;
 use diagnostics::crash as crash_diagnostics;
 use state::AppState;
 
@@ -171,6 +174,7 @@ pub fn run() {
         }))
         .manage(state)
         .invoke_handler(tauri::generate_handler![
+            changelog_commands::get_app_changelog,
             settings_commands::get_settings,
             settings_commands::set_game_path,
             settings_commands::set_hide_native_mods,
@@ -187,6 +191,10 @@ pub fn run() {
             settings_commands::set_folder_expand_mode,
             settings_commands::set_ue4ss_control_mode,
             settings_commands::set_ue4ss_build_flavor,
+            settings_commands::set_check_app_updates_on_startup,
+            updater::check_app_update_command,
+            updater::download_and_apply_update_command,
+            updater::get_running_distribution_command,
             game_detector::validate_game_path,
             game_detector::auto_detect_game_path,
             image_proxy::fetch_and_cache_image,
@@ -347,6 +355,8 @@ pub fn run() {
             scanner::saves::save_world_custom_meta_cmd,
             scanner::saves::get_world_custom_meta_cmd,
             scanner::saves::inspect_snapshot_details_cmd,
+            scanner::saves::inspect_savegame_archive_cmd,
+            scanner::saves::install_savegame_archive_cmd,
             scanner::patch_builder::build_compatibility_pak_cmd,
             scanner::patch_builder::list_generated_patches_cmd,
             scanner::patch_builder::delete_generated_patch_cmd,

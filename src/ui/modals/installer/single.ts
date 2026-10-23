@@ -27,6 +27,13 @@ export function getArchivedIgnoredSettings(): { files: string[], keys: string[] 
 }
 
 export async function renderInstallPreview(analysis: ZipAnalysis, existingMod: { id: string; name: string, version: string } | null = null): Promise<void> {
+  if (analysis.detectedType === 'savegame') {
+    closeInstallModal();
+    const { openSaveGameInstallerModal } = await import('./saveGameModal');
+    await openSaveGameInstallerModal(analysis.zipPath, analysis);
+    return;
+  }
+
   _archivedIgnoredFiles = [];
   _archivedIgnoredKeys = [];
   clearOrphanFilesState();

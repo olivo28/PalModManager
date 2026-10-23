@@ -91,9 +91,10 @@ class EventBus {
   /**
    * Emite un evento a todos los suscriptores registrados.
    */
-  emit<K extends keyof AppEventMap>(event: K, payload: AppEventMap[K]): void {
+  emit<K extends keyof AppEventMap>(event: K, ...args: AppEventMap[K] extends void ? [payload?: void] : [payload: AppEventMap[K]]): void {
     const list = this.handlers.get(event);
     if (!list || list.length === 0) return;
+    const payload = args[0] as AppEventMap[K];
     for (let i = 0; i < list.length; i++) {
       try {
         list[i](payload);

@@ -5,7 +5,6 @@ import { showToast } from '../toast';
 import { showConfirm, showPrompt } from '../confirm';
 import { t } from '../../utils/i18n';
 import { getIconSvg } from '../icons/mod';
-import { escapeHtml } from '../../utils/helpers';
 import { StagedFile, addStagedPaths, scanAndBuildStagedFiles, toggleSkipFile, autoStructureWorkspace } from './staging';
 import { renderWorkspace, renderListMode, renderTreeMode, renderTreeHtml, formatBytes, clearMetadataForm, updateBuildButtonState } from './rendering';
 import { setupPackerDragAndDrop, setupTreeDragAndDropHandlers } from './dragDrop';

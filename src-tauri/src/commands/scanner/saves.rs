@@ -239,3 +239,42 @@ pub async fn inspect_snapshot_details_cmd(world_dir: String, slot_name: String) 
     .await
     .map_err(|e| e.to_string())?
 }
+
+#[tauri::command]
+pub async fn inspect_savegame_archive_cmd(
+    zip_path: String,
+) -> Result<crate::save_scanner::SaveArchiveInspection, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::save_scanner::inspect_savegame_archive(&zip_path)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn install_savegame_archive_cmd(
+    state: State<'_, AppState>,
+    zip_path: String,
+    target_account_id: String,
+    target_world_id: Option<String>,
+) -> Result<crate::save_scanner::SaveInstallResult, String> {
+    let program_path = {
+        let data = state.data.lock().map_err(|e| e.to_string())?;
+        if !data.settings.program_path.is_empty() {
+            data.settings.program_path.clone()
+        } else {
+            ".".to_string()
+        }
+    };
+
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::save_scanner::install_savegame_archive(
+            &zip_path,
+            &target_account_id,
+            target_world_id.as_deref(),
+            &program_path,
+        )
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}

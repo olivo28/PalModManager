@@ -408,6 +408,35 @@ export interface PmmWorldBackup {
   worldNameHint?: string | null;
 }
 
+export interface SteamAccountOption {
+  accountId: string;
+  path: string;
+  worldCount: number;
+  isDefault: boolean;
+}
+
+export interface SaveArchiveInspection {
+  archivePath: string;
+  detectedWorldName?: string | null;
+  worldIdHint?: string | null;
+  hasLevelSav: boolean;
+  hasLevelMeta: boolean;
+  hasWorldOptions: boolean;
+  playerSavesCount: number;
+  totalFilesCount: number;
+  uncompressedBytes: number;
+  accounts: SteamAccountOption[];
+}
+
+export interface SaveInstallResult {
+  success: boolean;
+  worldId: string;
+  targetPath: string;
+  backupPath?: string | null;
+  filesExtracted: number;
+  message: string;
+}
+
 export interface OrphanedModRef {
   modHintName: string;
   assetPath: string;

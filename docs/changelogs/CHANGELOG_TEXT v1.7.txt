@@ -1,4 +1,4 @@
-PalModManager - Version 1.7.3 Changelog (2026-10-10)
+PalModManager - Version 1.7.3 Changelog (2026-10-15)
 
 Added
 - Crash Doctor Forensic Diagnostic Suite: Integrated diagnostic tab in the Scanner suite featuring real-time crash interception, a pure-Rust binary minidump (.dmp) parser, Unreal Engine assertion extraction, crashed callstack frame tokenization, loaded modules memory inspection, and high-level incident origin classification (pak_mod, ue4ss, game_engine, out_of_memory, directx, overlay).

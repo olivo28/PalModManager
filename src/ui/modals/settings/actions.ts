@@ -249,6 +249,15 @@ export async function handleSaveSettings(): Promise<void> {
       updateState({ currentSettings: settings });
     }
 
+    const checkUpdatesCheckbox = settingsDom.elMaybe('setting-check-updates-on-startup');
+    if (checkUpdatesCheckbox) {
+      const enabled = checkUpdatesCheckbox.checked;
+      const { setCheckAppUpdatesOnStartup } = await import('../../../api');
+      const settings = await setCheckAppUpdatesOnStartup(enabled);
+      updateState({ currentSettings: settings });
+    }
+
+
     // Persist any active theme customizer changes (colors, background images, fit/position)
     try {
       const { saveActiveThemeFromCustomizer } = await import('../../settings/themeManager');

@@ -98,8 +98,47 @@ export interface MainDomMap {
   'about-modal-close': HTMLButtonElement;
   'about-modal-body': HTMLElement;
   'about-pane-overview': HTMLElement;
+  'about-pane-changelog': HTMLElement;
+  'about-open-full-changelog': HTMLButtonElement;
+  'about-changelog-summary': HTMLElement;
+  'about-current-changelog-list': HTMLElement;
   'about-open-github': HTMLButtonElement;
   'about-open-nexus': HTMLButtonElement;
+  'about-btn-donate': HTMLButtonElement;
+  'about-open-discord-binance': HTMLButtonElement;
+
+  // In-App Changelog Viewer Modal
+  'changelog-modal': HTMLElement;
+  'changelog-modal-close-x': HTMLButtonElement;
+  'changelog-modal-close': HTMLButtonElement;
+  'changelog-modal-body': HTMLElement;
+  'changelog-badge-current': HTMLElement;
+  'changelog-version-select': HTMLSelectElement;
+  'changelog-search-input': HTMLInputElement;
+  'changelog-search-clear': HTMLButtonElement;
+  'changelog-content-list': HTMLElement;
+  'changelog-open-github': HTMLButtonElement;
+
+  // In-App Auto-Updater Modal
+  'updater-modal': HTMLElement;
+  'updater-modal-close-x': HTMLButtonElement;
+  'updater-platform-badge': HTMLElement;
+  'updater-current-version-tag': HTMLElement;
+  'updater-latest-version-tag': HTMLElement;
+  'updater-release-date': HTMLElement;
+  'updater-view-release-btn': HTMLButtonElement;
+  'updater-release-notes': HTMLElement;
+  'updater-progress-container': HTMLElement;
+  'updater-status-message': HTMLElement;
+  'updater-progress-percent': HTMLElement;
+  'updater-progress-bar': HTMLElement;
+  'updater-progress-stats': HTMLElement;
+  'updater-progress-speed': HTMLElement;
+  'updater-btn-later': HTMLButtonElement;
+  'updater-btn-action': HTMLButtonElement;
+  'updater-btn-action-text': HTMLElement;
+  'sidebar-update-btn': HTMLButtonElement;
+  'sidebar-update-badge'?: HTMLElement;
 
   'workshop-modal': HTMLElement;
   'workshop-modal-close-x': HTMLButtonElement;

@@ -38,6 +38,7 @@ pub use saves::{
     delete_pmm_world_backup_cmd, open_pmm_world_backups_folder_cmd, open_world_folder_cmd,
     export_world_zip_cmd, prune_world_backups_cmd, save_world_custom_meta_cmd,
     get_world_custom_meta_cmd, inspect_snapshot_details_cmd,
+    inspect_savegame_archive_cmd, install_savegame_archive_cmd,
 };
 pub use patch_builder::{build_compatibility_pak_cmd, list_generated_patches_cmd, delete_generated_patch_cmd};
 pub use ue4ss_log::{get_ue4ss_log_diagnostics, read_raw_ue4ss_log, clear_ue4ss_log, copy_ue4ss_log_file_to_clipboard, reveal_ue4ss_log_in_explorer};

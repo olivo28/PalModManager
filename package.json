@@ -13,6 +13,9 @@
     "clean": "node scripts/clean-cache.js",
     "dumps:check": "node scripts/sync_ue4ss_dumps.js",
     "dumps:sync": "node scripts/sync_ue4ss_dumps.js --sync",
+    "site:dev": "vite website",
+    "site:build": "vite build website",
+    "site:screenshots": "node scripts/capture-site-assets.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

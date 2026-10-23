@@ -77,6 +77,18 @@ export async function bootstrapApp(): Promise<void> {
       await new Promise(resolve => setTimeout(resolve, remainingTime));
     }
     showApp();
+
+    // Check if this version's changelog should be presented on first run
+    if (settings.gamePath) {
+      import('../ui/modals/changelog').then(({ checkAndShowVersionChangelog }) => {
+        checkAndShowVersionChangelog();
+      }).catch((err) => console.warn('Failed to check changelog version:', err));
+    }
+
+    // Initialize in-app auto-updater
+    import('../ui/modals/updater').then(({ initUpdater }) => {
+      initUpdater();
+    }).catch((err) => console.warn('Failed to init updater:', err));
   } catch (e) {
     console.error('Error initializing:', e);
     showApp();

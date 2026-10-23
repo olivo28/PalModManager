@@ -6,6 +6,7 @@ pub enum DetectedModType {
     LogicMods,
     Hybrid,
     Altermatic,
+    SaveGame,
     Unknown,
 }
 

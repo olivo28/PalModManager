@@ -34,6 +34,35 @@ export function openSettingsModal(): void {
     forceLoadOrderPalschemaCheckbox.checked = false;
   }
 
+  const checkUpdatesCheckbox = settingsDom.elMaybe('setting-check-updates-on-startup');
+  if (checkUpdatesCheckbox) {
+    const rawVal = (state.currentSettings as any)?.checkAppUpdatesOnStartup ?? (state.currentSettings as any)?.check_app_updates_on_startup;
+    checkUpdatesCheckbox.checked = rawVal !== false;
+  }
+
+  const checkUpdatesNowBtn = settingsDom.elMaybe('setting-check-updates-now-btn');
+  const updateStatus = settingsDom.elMaybe('settings-update-status');
+  if (checkUpdatesNowBtn) {
+    checkUpdatesNowBtn.onclick = async () => {
+      checkUpdatesNowBtn.disabled = true;
+      if (updateStatus) updateStatus.textContent = t('updater.status_checking') || 'Checking for updates...';
+      try {
+        const { checkForAppUpdates } = await import('../../modals/updater');
+        const info = await checkForAppUpdates(false);
+        if (updateStatus) {
+          updateStatus.textContent = info?.hasUpdate
+            ? (t('updater.status_update_found', { version: info.latestVersion }) || `Update found: v${info.latestVersion}`)
+            : (t('updater.toast_already_latest') || 'Up to date');
+        }
+      } catch (err: any) {
+        if (updateStatus) updateStatus.textContent = String(err);
+      } finally {
+        checkUpdatesNowBtn.disabled = false;
+      }
+    };
+  }
+
+
   // Bind UE4SS Activation Mode
   const modeEnabledTxtRadio = settingsDom.elMaybe('settings-ue4ss-mode-enabled-txt');
   const modeModsTxtRadio = settingsDom.elMaybe('settings-ue4ss-mode-mods-txt');

@@ -34,6 +34,8 @@ export interface InstallerDomMap {
   'orphan-files-toggle-header': HTMLElement;
   'orphan-files-list-body': HTMLElement;
   'orphan-files-chevron': HTMLElement;
+  'variant-separate-btn': HTMLButtonElement;
+  'variant-merge-btn': HTMLButtonElement;
 }
 
 export const installerDom = createScope<InstallerDomMap>('installer');

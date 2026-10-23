@@ -635,5 +635,17 @@ pub fn set_ue4ss_build_flavor(flavor: String, state: State<AppState>) -> Result<
     Ok(result)
 }
 
+#[tauri::command]
+pub fn set_check_app_updates_on_startup(enabled: bool, state: State<AppState>) -> Result<Value, String> {
+    let mut data = state.data.lock().map_err(|e| e.to_string())?;
+    data.settings.check_app_updates_on_startup = Some(enabled);
+    let result = serde_json::to_value(&data.settings).map_err(|e| e.to_string())?;
+    let data_clone = data.clone();
+    drop(data);
+    let _ = db::save_db(&data_clone.settings.program_path, &data_clone);
+    Ok(result)
+}
+
+
 
 

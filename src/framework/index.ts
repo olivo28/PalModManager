@@ -51,3 +51,6 @@ export type { FomodDomMap } from './scopes/fomod';
 export { mainDom } from './scopes/main';
 export type { MainDomMap } from './scopes/main';
 
+export { saveInstallerDom } from './scopes/saveInstaller';
+export type { SaveInstallerDomMap } from './scopes/saveInstaller';
+

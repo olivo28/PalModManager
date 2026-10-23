@@ -1,18 +1,22 @@
 import { openSettingsModal, closeSettingsModal, handleDataPathChange, handleSettingsBrowse, handleSaveSettings, handleAutoDetectGamePath } from './settings';
-import { handleInstall, closeInstallModal, handleInstallConfirm } from './installer';
+import { handleInstall, closeInstallModal, handleInstallConfirm, setupSaveGameModalListeners } from './installer';
 import { openConsoleModal } from './console';
 import { openAboutModal, closeAboutModal, setupAboutModal } from './about';
+import { openChangelogModal, closeChangelogModal, setupChangelogModal } from './changelog';
 import { mainDom, settingsDom, installerDom } from '../../framework';
 
 export { openSettingsModal, closeSettingsModal, handleDataPathChange, handleSettingsBrowse, handleSaveSettings, handleAutoDetectGamePath, _tempCustomDataPath } from './settings';
-export { showInstallModal, closeInstallModal, setModalStatus, getCleanNameFromFilename, showFileTreeModal, renderInstallPreview, renderBatchInstallPreview, handleInstallConfirm as handleConfirmInstall, handleInstall, openInstallModalForZip, setInstallModalCallback, _pendingUpdateModId, _pendingBatchPaths } from './installer';
+export { showInstallModal, closeInstallModal, setModalStatus, getCleanNameFromFilename, showFileTreeModal, renderInstallPreview, renderBatchInstallPreview, handleInstallConfirm as handleConfirmInstall, handleInstall, openInstallModalForZip, setInstallModalCallback, _pendingUpdateModId, _pendingBatchPaths, openSaveGameInstallerModal, closeSaveGameModal, setupSaveGameModalListeners } from './installer';
 
 export { openWorkshopModal, refreshWorkshopUI } from './workshop';
 export { openConsoleModal, pushToLogBuffer, _logBuffer } from './console';
 export { openAboutModal, closeAboutModal, setupAboutModal } from './about';
+export { openChangelogModal, closeChangelogModal, setupChangelogModal } from './changelog';
 
 export function setupModalListeners(): void {
   setupAboutModal();
+  setupChangelogModal();
+  setupSaveGameModalListeners();
 
   // Settings & Global navigation triggers
   mainDom.elMaybe('settings-btn')?.addEventListener('click', openSettingsModal);

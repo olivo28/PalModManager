@@ -273,6 +273,9 @@ export interface SettingsDomMap {
   'settings-shortcuts-search': HTMLInputElement;
   'settings-shortcuts-list': HTMLElement;
   'settings-shortcuts-reset-all': HTMLButtonElement;
+  'setting-check-updates-on-startup': HTMLInputElement;
+  'setting-check-updates-now-btn': HTMLButtonElement;
+  'settings-update-status': HTMLElement;
   'settings-cancel': HTMLButtonElement;
   'settings-save': HTMLButtonElement;
 }

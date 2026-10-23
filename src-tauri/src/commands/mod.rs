@@ -22,3 +22,4 @@ pub mod resource_commands;
 pub mod resource_models;
 pub mod pak_tweaker;
 pub mod fomod;
+pub mod changelog_commands;

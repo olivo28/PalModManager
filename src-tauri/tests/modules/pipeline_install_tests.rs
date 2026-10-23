@@ -164,6 +164,7 @@ fn test_pmm_metadata_sidecar_persistence() {
         original_name: None,
         custom_name: None,
         fomod_choices: None,
+        palschema_mod_id: None,
     };
 
     // Save metadata

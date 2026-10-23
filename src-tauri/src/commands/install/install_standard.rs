@@ -42,6 +42,7 @@ pub async fn install_mod_command(
         zip_handler::DetectedModType::LogicMods => "logicmods",
         zip_handler::DetectedModType::Hybrid => "hybrid",
         zip_handler::DetectedModType::Altermatic => "altermatic",
+        zip_handler::DetectedModType::SaveGame => "savegame",
         zip_handler::DetectedModType::Unknown => "unknown",
     });
 

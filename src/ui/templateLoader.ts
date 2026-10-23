@@ -22,6 +22,9 @@ import diffModalHtml from '../templates/modals/diffModal.html?raw';
 import ue4ssLogModalHtml from '../templates/modals/ue4ssLogModal.html?raw';
 import fomodModalHtml from '../templates/modals/fomodModal.html?raw';
 import themeImageAdjustModalHtml from '../templates/modals/themeImageAdjustModal.html?raw';
+import changelogModalHtml from '../templates/modals/changelogModal.html?raw';
+import updaterModalHtml from '../templates/modals/updaterModal.html?raw';
+import saveGameModalHtml from '../templates/modals/saveGameModal.html?raw';
 import { mainDom } from '../framework';
 
 export function loadAppTemplates(): void {
@@ -57,6 +60,9 @@ export function loadAppTemplates(): void {
       ue4ssLogModalHtml,
       fomodModalHtml,
       themeImageAdjustModalHtml,
+      changelogModalHtml,
+      updaterModalHtml,
+      saveGameModalHtml,
     ].join('\n');
   }
 }
