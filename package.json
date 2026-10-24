@@ -16,6 +16,7 @@
     "site:dev": "vite website",
     "site:build": "vite build website",
     "site:screenshots": "node scripts/capture-site-assets.mjs",
+    "sync:context": "node scripts/sync-context.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

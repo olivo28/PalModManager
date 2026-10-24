@@ -3,7 +3,7 @@ import { mainDom } from '../../../framework';
 import { parseChangelogMarkdown } from './parser';
 import { renderChangelogList } from './render';
 import type { ChangelogFilterCategory, VersionRelease } from './types';
-import { t } from '../../../utils/i18n';
+import { t, getLocale } from '../../../utils/i18n';
 
 let _releases: VersionRelease[] = [];
 let _currentVersion = '';
@@ -11,7 +11,18 @@ let _selectedVersion = 'all';
 let _selectedCategory: ChangelogFilterCategory = 'all';
 let _searchQuery = '';
 let _isLoaded = false;
+let _loadedLocale = '';
 let _searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * Invalidates the cached changelog data so the next open fetches fresh localized content
+ */
+export function invalidateChangelogCache(): void {
+  _isLoaded = false;
+  _releases = [];
+  _loadedLocale = '';
+}
+
 
 /**
  * Triggers re-rendering of the changelog list container
@@ -52,16 +63,22 @@ function populateVersionDropdown(): void {
  * Loads markdown notes from backend, parses them, and initializes UI
  */
 export async function loadChangelogData(): Promise<void> {
+  const currentLocale = getLocale();
+  if (_isLoaded && _loadedLocale === currentLocale) {
+    return;
+  }
+
   const container = mainDom.elMaybe('changelog-content-list');
-  if (container && !_isLoaded) {
+  if (container) {
     container.innerHTML = `<div class="changelog-loading">${t('changelog.loading') || 'Loading release notes...'}</div>`;
   }
 
   try {
-    const payload = await getAppChangelog();
+    const payload = await getAppChangelog(currentLocale);
     _currentVersion = payload.current_version || '';
     _releases = parseChangelogMarkdown(payload.markdown || '');
     _isLoaded = true;
+    _loadedLocale = currentLocale;
 
     // Update current badge in header
     const currentBadge = mainDom.elMaybe('changelog-badge-current');
@@ -72,6 +89,7 @@ export async function loadChangelogData(): Promise<void> {
     populateVersionDropdown();
     refreshChangelogView();
   } catch (err) {
+
     console.error('Failed to load app changelog:', err);
     if (container) {
       container.innerHTML = `
@@ -103,12 +121,13 @@ export async function openChangelogModal(options?: { version?: string }): Promis
     select.value = _selectedVersion;
   }
 
-  // Load data if not already cached
-  if (!_isLoaded) {
+  // Load data if not already cached or if language changed
+  if (!_isLoaded || _loadedLocale !== getLocale()) {
     await loadChangelogData();
   } else {
     refreshChangelogView();
   }
+
 
   // Scroll body to top
   const body = mainDom.elMaybe('changelog-modal-body');
@@ -198,7 +217,7 @@ export function setupChangelogModal(): void {
  * Renders the current installed version's changelog cards into a given DOM container (e.g. About modal tab)
  */
 export async function renderCurrentVersionInElement(container: HTMLElement): Promise<void> {
-  if (!_isLoaded) {
+  if (!_isLoaded || _loadedLocale !== getLocale()) {
     await loadChangelogData();
   }
   if (!container) return;
@@ -218,9 +237,10 @@ export async function renderCurrentVersionInElement(container: HTMLElement): Pro
  */
 export async function checkAndShowVersionChangelog(): Promise<void> {
   try {
-    if (!_isLoaded) {
+    if (!_isLoaded || _loadedLocale !== getLocale()) {
       await loadChangelogData();
     }
+
     const current = _currentVersion || '';
     if (!current) return;
 

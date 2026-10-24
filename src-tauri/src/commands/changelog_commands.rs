@@ -1,5 +1,6 @@
+use std::collections::HashMap;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -43,6 +44,18 @@ fn find_changelogs_dir() -> Option<PathBuf> {
     None
 }
 
+/// Normalizes locale string to supported folder name ("en", "es", "pt", "zh-CN", "ja", "ko")
+fn normalize_language_code(lang: Option<&str>) -> &'static str {
+    match lang.map(|s| s.trim()) {
+        Some("es") => "es",
+        Some("pt") => "pt",
+        Some("zh-CN") | Some("zh") | Some("zh_CN") => "zh-CN",
+        Some("ja") => "ja",
+        Some("ko") => "ko",
+        _ => "en",
+    }
+}
+
 /// Extracts a numeric sorting key from changelog filenames like "CHANGELOG v1.7.md"
 fn extract_version_order(filename: &str) -> (u32, u32) {
     let clean = filename
@@ -54,51 +67,94 @@ fn extract_version_order(filename: &str) -> (u32, u32) {
     (major, minor)
 }
 
-/// Tauri command providing full application changelog notes
-#[tauri::command]
-pub fn get_app_changelog() -> Result<ChangelogPayload, String> {
-    let current_version = env!("CARGO_PKG_VERSION").to_string();
-
-    // 1. Try reading live markdown changelog files from disk
-    if let Some(dir) = find_changelogs_dir() {
-        if let Ok(entries) = fs::read_dir(&dir) {
-            let mut md_files: Vec<(PathBuf, String)> = Vec::new();
-            for entry in entries.flatten() {
-                let path = entry.path();
-                if path.is_file() {
-                    let filename = path.file_name().and_then(|n| n.to_str()).map(|s| s.to_string());
-                    if let Some(name) = filename {
-                        if name.starts_with("CHANGELOG v") && name.ends_with(".md") {
-                            md_files.push((path, name));
+/// Helper to read all CHANGELOG v*.md files in a directory into a map of filename -> content
+fn read_changelog_files_in_dir(dir: &Path) -> HashMap<String, String> {
+    let mut map = HashMap::new();
+    if let Ok(entries) = fs::read_dir(dir) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_file() {
+                if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
+                    if name.starts_with("CHANGELOG v") && name.ends_with(".md") {
+                        if let Ok(content) = fs::read_to_string(&path) {
+                            map.insert(name.to_string(), content);
                         }
                     }
                 }
             }
+        }
+    }
+    map
+}
 
-            if !md_files.is_empty() {
-                // Sort descending so newer version family files appear first
-                md_files.sort_by(|a, b| {
-                    let order_a = extract_version_order(&a.1);
-                    let order_b = extract_version_order(&b.1);
-                    order_b.cmp(&order_a)
-                });
+/// Tauri command providing full application changelog notes in user's active language
+#[tauri::command]
+pub fn get_app_changelog(language: Option<String>) -> Result<ChangelogPayload, String> {
+    let current_version = env!("CARGO_PKG_VERSION").to_string();
+    let target_lang = normalize_language_code(language.as_deref());
 
-                let mut combined_markdown = String::new();
-                for (path, _) in md_files {
-                    if let Ok(content) = fs::read_to_string(&path) {
+    // 1. Try reading live markdown changelog files from disk
+    if let Some(base_dir) = find_changelogs_dir() {
+        // Collect English / root base changelogs first (canonical list of all version family files)
+        let en_dir = base_dir.join("en");
+        let base_map = if en_dir.is_dir() {
+            let mut m = read_changelog_files_in_dir(&en_dir);
+            // Also merge any root files if not in en/
+            for (k, v) in read_changelog_files_in_dir(&base_dir) {
+                m.entry(k).or_insert(v);
+            }
+            m
+        } else {
+            read_changelog_files_in_dir(&base_dir)
+        };
+
+        // If target language is non-English, read the localized files
+        let lang_map = if target_lang != "en" {
+            let lang_dir = base_dir.join(target_lang);
+            if lang_dir.is_dir() {
+                read_changelog_files_in_dir(&lang_dir)
+            } else {
+                HashMap::new()
+            }
+        } else {
+            HashMap::new()
+        };
+
+        // Combine: take localized version if available, otherwise fallback to English for that version
+        let mut all_versions: Vec<String> = base_map.keys().cloned().collect();
+        for k in lang_map.keys() {
+            if !all_versions.contains(k) {
+                all_versions.push(k.clone());
+            }
+        }
+
+        if !all_versions.is_empty() {
+            // Sort descending so newer versions appear first (1.7, 1.6, 1.5...)
+            all_versions.sort_by(|a, b| {
+                let order_a = extract_version_order(a);
+                let order_b = extract_version_order(b);
+                order_b.cmp(&order_a)
+            });
+
+            let mut combined_markdown = String::new();
+            for filename in all_versions {
+                let content_opt = lang_map.get(&filename).or_else(|| base_map.get(&filename));
+                if let Some(content) = content_opt {
+                    let trimmed = content.trim();
+                    if !trimmed.is_empty() {
                         if !combined_markdown.is_empty() {
                             combined_markdown.push_str("\n\n---\n\n");
                         }
-                        combined_markdown.push_str(content.trim());
+                        combined_markdown.push_str(trimmed);
                     }
                 }
+            }
 
-                if !combined_markdown.trim().is_empty() {
-                    return Ok(ChangelogPayload {
-                        current_version,
-                        markdown: combined_markdown,
-                    });
-                }
+            if !combined_markdown.trim().is_empty() {
+                return Ok(ChangelogPayload {
+                    current_version,
+                    markdown: combined_markdown,
+                });
             }
         }
     }

@@ -6,8 +6,9 @@ export interface ChangelogPayload {
 }
 
 /**
- * Fetches the application changelogs and current version from backend
+ * Fetches the application changelogs and current version from backend in the specified language
  */
-export async function getAppChangelog(): Promise<ChangelogPayload> {
-  return invoke('get_app_changelog');
+export async function getAppChangelog(language?: string): Promise<ChangelogPayload> {
+  return invoke('get_app_changelog', { language });
 }
+

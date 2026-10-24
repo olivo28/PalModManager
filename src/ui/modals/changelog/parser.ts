@@ -33,15 +33,53 @@ export function formatInlineMarkdown(text: string): string {
 }
 
 /**
- * Classifies a markdown section title (e.g. "### Added", "### Changed") into standard types
+ * Classifies a markdown section title (e.g. "### Added", "### Añadido", "### 新增") into standard types across all 6 languages
  */
 function classifySection(title: string): ChangelogSectionType {
   const lower = title.toLowerCase();
-  if (lower.includes('added')) return 'added';
-  if (lower.includes('changed') || lower.includes('enhanced') || lower.includes('improved')) return 'changed';
-  if (lower.includes('fixed') || lower.includes('resolved')) return 'fixed';
+  if (
+    lower.includes('added') ||
+    lower.includes('añadido') ||
+    lower.includes('adicionado') ||
+    lower.includes('新增') ||
+    lower.includes('追加') ||
+    lower.includes('추가')
+  ) {
+    return 'added';
+  }
+
+  if (
+    lower.includes('changed') ||
+    lower.includes('enhanced') ||
+    lower.includes('improved') ||
+    lower.includes('cambiado') ||
+    lower.includes('modificado') ||
+    lower.includes('alterado') ||
+    lower.includes('melhorado') ||
+    lower.includes('更改') ||
+    lower.includes('变更') ||
+    lower.includes('変更') ||
+    lower.includes('변경')
+  ) {
+    return 'changed';
+  }
+
+  if (
+    lower.includes('fixed') ||
+    lower.includes('resolved') ||
+    lower.includes('corregido') ||
+    lower.includes('reparado') ||
+    lower.includes('corrigido') ||
+    lower.includes('修复') ||
+    lower.includes('修正') ||
+    lower.includes('수정')
+  ) {
+    return 'fixed';
+  }
+
   return 'other';
 }
+
 
 /**
  * Parses raw consolidated markdown into structured VersionRelease models

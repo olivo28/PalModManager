@@ -97,8 +97,12 @@ export function setLocale(locale: SupportedLocale): void {
       } else if (state.activeTab === 'db') {
         import('../ui/dbView').then(m => m.renderDbView()).catch(() => {});
       }
+
+      // Invalidate cached changelogs so next open or active view re-queries in the new language
+      import('../ui/modals/changelog').then(m => m.invalidateChangelogCache()).catch(() => {});
     }).catch(() => {});
   } catch (err) {
+
     console.error('Error refreshing views on locale change:', err);
   }
 
