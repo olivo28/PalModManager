@@ -16,4 +16,9 @@ pub mod hybrid_disable_enable_tests;
 pub mod hybrid_update_tests;
 pub mod workshop_rule_tests;
 pub mod pak_tweaker_tests;
+pub mod worker_tests;
+pub mod palschema_tests;
+pub mod crash_diagnostics_tests;
+pub mod ue4ss_log_tests;
+pub mod fomod_tests;
 

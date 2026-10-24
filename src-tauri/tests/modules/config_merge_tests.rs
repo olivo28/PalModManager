@@ -183,3 +183,80 @@ fn test_snapshot_configs_rejects_palschema_datatables_and_blueprints() {
 
     let _ = std::fs::remove_dir_all(&temp_dir);
 }
+
+#[test]
+fn test_delta_no_changes() {
+    use serde_json::json;
+    use palmodmanager_lib::profiles::compute_json_delta;
+
+    let a = json!({ "name": "Palworld", "hp": 100 });
+    let b = json!({ "name": "Palworld", "hp": 100 });
+    assert_eq!(compute_json_delta(&a, &b), None);
+}
+
+#[test]
+fn test_delta_single_field_change() {
+    use serde_json::json;
+    use palmodmanager_lib::profiles::{compute_json_delta, apply_json_delta};
+
+    let orig = json!({ "name": "Palworld", "hp": 100, "speed": 1.0 });
+    let modified = json!({ "name": "Palworld", "hp": 250, "speed": 1.0 });
+
+    let delta = compute_json_delta(&orig, &modified).expect("delta expected");
+    assert_eq!(delta, json!({ "hp": 250 }));
+
+    let mut base = orig.clone();
+    apply_json_delta(&mut base, &delta).expect("apply delta");
+    assert_eq!(base, modified);
+}
+
+#[test]
+fn test_delta_nested_object() {
+    use serde_json::json;
+    use palmodmanager_lib::profiles::{compute_json_delta, apply_json_delta};
+
+    let orig = json!({
+        "settings": {
+            "difficulty": "normal",
+            "rates": { "exp": 1.0, "capture": 1.0 }
+        },
+        "unrelated": "data"
+    });
+
+    let modified = json!({
+        "settings": {
+            "difficulty": "hard",
+            "rates": { "exp": 2.5, "capture": 1.0 }
+        },
+        "unrelated": "data"
+    });
+
+    let delta = compute_json_delta(&orig, &modified).expect("delta expected");
+    assert_eq!(delta, json!({
+        "settings": {
+            "difficulty": "hard",
+            "rates": { "exp": 2.5 }
+        }
+    }));
+
+    let mut base = orig.clone();
+    apply_json_delta(&mut base, &delta).expect("apply delta");
+    assert_eq!(base, modified);
+}
+
+#[test]
+fn test_delta_field_addition_and_deletion() {
+    use serde_json::json;
+    use palmodmanager_lib::profiles::{compute_json_delta, apply_json_delta};
+
+    let orig = json!({ "a": 1, "b": 2 });
+    let modified = json!({ "a": 1, "c": 3 });
+
+    let delta = compute_json_delta(&orig, &modified).expect("delta expected");
+    assert_eq!(delta, json!({ "b": null, "c": 3 }));
+
+    let mut base = orig.clone();
+    apply_json_delta(&mut base, &delta).expect("apply delta");
+    assert_eq!(base, modified);
+}
+

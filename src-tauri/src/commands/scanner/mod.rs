@@ -18,7 +18,10 @@ pub use types::{
     ConflictingMod, TableRowConflict, HookConflict, ModSummary,
     UsmapHookDiagnostic, PalschemaTableEntry, UsmapDiagnosticSummary, ScanResult,
 };
-pub use ue4ss_log::{Ue4ssLogDiagnostics, Ue4ssLogEntry, Ue4ssModStatus};
+pub use ue4ss_log::{
+    Ue4ssLogDiagnostics, Ue4ssLogEntry, Ue4ssModStatus,
+    parse_ue4ss_log_content, truncate_entries_preserving_severity,
+};
 
 // Re-export public validator functions called from conflicts.rs
 pub use hook_validator::validate_hook_with_usmap;

@@ -178,3 +178,35 @@ fn test_dependency_manifest_pmm_recording_and_legacy_migration() {
     assert!(!legacy_ps.exists(), "legacy palschema.manifest.json must be removed");
 }
 
+#[test]
+fn test_detect_game_root_gamepass_content_wrapper() {
+    use palmodmanager_lib::dependency_checker::{detect_game_root, get_binaries_dir};
+    let temp_dir = std::env::temp_dir().join(format!("pmm_test_gp_{}", uuid::Uuid::new_v4()));
+    let palworld = temp_dir.join("Palworld");
+    let content = palworld.join("Content");
+    let paks = content.join("Pal").join("Content").join("Paks");
+    let wingdk = content.join("Pal").join("Binaries").join("WinGDK");
+    std::fs::create_dir_all(&paks).unwrap();
+    std::fs::create_dir_all(&wingdk).unwrap();
+    std::fs::write(wingdk.join("Palworld-WinGDK-Shipping.exe"), b"MZ").unwrap();
+    std::fs::write(palworld.join("B0E91CD1-8929-451B-A14D-8CE236A4964F"), b"MSSTORE").unwrap();
+
+    // 1. Detection from outer \Palworld folder
+    let detected_from_outer = detect_game_root(&palworld);
+    assert_eq!(detected_from_outer, Some(content.clone()));
+
+    // 2. Detection from canonical \Palworld\Content folder
+    let detected_from_content = detect_game_root(&content);
+    assert_eq!(detected_from_content, Some(content.clone()));
+
+    // 3. Detection from deep subfolder (e.g. WinGDK)
+    let detected_from_sub = detect_game_root(&wingdk);
+    assert_eq!(detected_from_sub, Some(content.clone()));
+
+    // 4. get_binaries_dir resolution
+    assert_eq!(get_binaries_dir(&palworld), wingdk);
+
+    let _ = std::fs::remove_dir_all(&temp_dir);
+}
+
+

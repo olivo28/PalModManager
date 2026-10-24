@@ -87,3 +87,49 @@ fn test_gather_candidate_paks_empty_when_no_paks_exist() {
 
     println!("  [MULTI-PAK] Pure Lua mod correctly yielded 0 candidate PAKs");
 }
+
+#[test]
+fn test_core_asset_rules_integrity() {
+    use palmodmanager_lib::pak_scanner::CORE_ASSET_RULES;
+    assert!(!CORE_ASSET_RULES.is_empty());
+    for rule in CORE_ASSET_RULES {
+        assert!(!rule.pattern.is_empty(), "Pattern cannot be empty");
+        assert!(!rule.category.is_empty(), "Category cannot be empty");
+        assert!(!rule.reason.is_empty(), "Reason cannot be empty");
+        assert!(
+            matches!(rule.risk, "Critical" | "High" | "Moderate"),
+            "Unexpected risk level: {}",
+            rule.risk
+        );
+    }
+}
+
+#[test]
+fn test_rule_matching_patterns() {
+    use palmodmanager_lib::pak_scanner::CORE_ASSET_RULES;
+    let base_camp_asset = "pal/content/pal/blueprint/map/bp_palbasecampmodel.uasset";
+    let map_ui_asset = "pal/content/pal/ui/worldmap/wbp_worldmap.uasset";
+    let camera_asset = "pal/content/pal/blueprint/camera/bp_playercamera.uasset";
+    let safe_custom_asset = "pal/content/mypals/bp_mycustompal.uasset";
+
+    let find_rule = |path: &str| {
+        CORE_ASSET_RULES
+            .iter()
+            .find(|r| path.to_lowercase().contains(r.pattern))
+    };
+
+    let base_match = find_rule(base_camp_asset).expect("Should match base camp rule");
+    assert_eq!(base_match.category, "Base Camp");
+    assert_eq!(base_match.risk, "Critical");
+
+    let ui_match = find_rule(map_ui_asset).expect("Should match UI rule");
+    assert_eq!(ui_match.category, "UI / World Map");
+    assert_eq!(ui_match.risk, "Critical");
+
+    let cam_match = find_rule(camera_asset).expect("Should match camera rule");
+    assert_eq!(cam_match.category, "Camera / Player");
+    assert_eq!(cam_match.risk, "Critical");
+
+    assert!(find_rule(safe_custom_asset).is_none());
+}
+

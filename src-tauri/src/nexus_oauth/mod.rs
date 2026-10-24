@@ -19,7 +19,7 @@ pub use pkce::{get_client_id, get_client_secret, get_redirect_uri, generate_pkce
 // Re-export OAuth flow
 pub use flow::{
     start_oauth_flow, handle_oauth_callback, refresh_access_token,
-    ensure_valid_nexus_token, decode_jwt_payload,
+    ensure_valid_nexus_token, decode_jwt_payload, extract_code_and_state,
 };
 
 // Re-export profile & GraphQL helpers

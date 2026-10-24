@@ -81,7 +81,7 @@ pub fn start_oauth_flow() -> Result<String, String> {
 /// 3. Deep link / callback URL (palmodmanager://oauth/callback?code=...&state=...)
 /// 4. Query string (code=...&state=...)
 /// 5. Raw code string
-fn extract_code_and_state(input: &str) -> Result<(String, Option<String>), String> {
+pub fn extract_code_and_state(input: &str) -> Result<(String, Option<String>), String> {
     let trimmed = input.trim();
 
     // 1. Try Base64 JSON decode (Nexus Mods "HAVING ISSUES?" code box)
@@ -406,35 +406,4 @@ pub fn decode_jwt_payload(token: &str) -> Option<serde_json::Value> {
         }
     }
     None
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_extract_code_and_state_from_url() {
-        let url = "palmodmanager://oauth/callback?code=AUTH_CODE_123&state=SECURE_STATE_XYZ";
-        let (code, state) = extract_code_and_state(url).expect("extract code and state");
-        assert_eq!(code, "AUTH_CODE_123");
-        assert_eq!(state.as_deref(), Some("SECURE_STATE_XYZ"));
-    }
-
-    #[test]
-    fn test_extract_code_and_state_from_b64_json() {
-        use base64::Engine;
-        let payload = r#"{"code":"AUTH_CODE_456","state":"SECURE_STATE_ABC"}"#;
-        let b64 = base64::engine::general_purpose::STANDARD.encode(payload.as_bytes());
-        let (code, state) = extract_code_and_state(&b64).expect("extract from b64 json");
-        assert_eq!(code, "AUTH_CODE_456");
-        assert_eq!(state.as_deref(), Some("SECURE_STATE_ABC"));
-    }
-
-    #[test]
-    fn test_extract_code_without_state_returns_none() {
-        let url = "palmodmanager://oauth/callback?code=AUTH_CODE_NO_STATE";
-        let (code, state) = extract_code_and_state(url).expect("extract code");
-        assert_eq!(code, "AUTH_CODE_NO_STATE");
-        assert!(state.is_none());
-    }
 }

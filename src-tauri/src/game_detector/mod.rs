@@ -172,7 +172,7 @@ fn parse_vdf_and_find_palworld(vdf_path: &Path) -> Option<String> {
 }
 
 /// Helper to extract the second quoted string in a line like: `"path" "D:\\SteamLibrary"`
-fn extract_vdf_quoted_value(line: &str) -> Option<String> {
+pub fn extract_vdf_quoted_value(line: &str) -> Option<String> {
     let quotes: Vec<usize> = line.match_indices('"').map(|(i, _)| i).collect();
     if quotes.len() >= 4 {
         let val = &line[quotes[2] + 1..quotes[3]];
@@ -224,28 +224,4 @@ fn get_candidate_game_paths() -> Vec<PathBuf> {
     }
 
     candidates
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_validate_empty_and_nonexistent_paths() {
-        assert!(validate_game_path_str("").is_err());
-        assert!(validate_game_path_str("   ").is_err());
-        assert!(validate_game_path_str(r"Z:\Definitely\Does\Not\Exist\12345").is_err());
-    }
-
-    #[test]
-    fn test_extract_vdf_quoted_value() {
-        let line = r#"		"path"		"D:\\SteamLibrary""#;
-        assert_eq!(extract_vdf_quoted_value(line), Some(r"D:\\SteamLibrary".to_string()));
-
-        let app_line = r#"			"1623730"		"123456789""#;
-        assert_eq!(extract_vdf_quoted_value(app_line), Some("123456789".to_string()));
-
-        let invalid_line = r#"not quoted"#;
-        assert_eq!(extract_vdf_quoted_value(invalid_line), None);
-    }
 }

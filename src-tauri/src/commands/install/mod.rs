@@ -31,6 +31,9 @@ pub use diff::{preview_config_diff, ConfigDiff};
 // Re-export orphan inspection
 pub use orphans::inspect_upgrade_orphans;
 
+// Re-export clean slate helpers
+pub use clean_slate::diff_exact_match_configs;
+
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct InstallProgressPayload {

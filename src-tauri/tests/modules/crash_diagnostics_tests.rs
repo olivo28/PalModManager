@@ -1,6 +1,7 @@
-use super::types::*;
-use super::xml_parser::*;
-use super::heuristics::*;
+use palmodmanager_lib::diagnostics::crash::types::*;
+use palmodmanager_lib::diagnostics::crash::xml_parser::*;
+use palmodmanager_lib::diagnostics::crash::heuristics::*;
+use palmodmanager_lib::diagnostics::crash::dmp_parser::*;
 
 #[test]
 fn test_xml_parser_crash_context() {
@@ -124,7 +125,7 @@ fn test_parse_specific_crash() {
     };
 
     let dmp_info = if specific_dmp.exists() {
-        super::dmp_parser::parse_minidump_file(&specific_dmp)
+        parse_minidump_file(&specific_dmp)
     } else {
         None
     };

@@ -342,3 +342,24 @@ fn test_dependency_uninstall_preserves_user_mods() {
     let content = fs::read_to_string(user_mod_dir.join("main.lua")).unwrap();
     assert_eq!(content, "print('Hello User Mod')");
 }
+
+#[test]
+fn test_compute_pseudo_workshop_id() {
+    use palmodmanager_lib::workshop_bridge::compute_pseudo_workshop_id;
+    let id1 = compute_pseudo_workshop_id("cool_mod_123");
+    let id2 = compute_pseudo_workshop_id("cool_mod_123");
+    assert_eq!(id1, id2);
+    assert!(id1 >= 9_000_000_000 && id1 < 10_000_000_000);
+
+    let id3 = compute_pseudo_workshop_id("another_mod_456");
+    assert_ne!(id1, id3);
+}
+
+#[test]
+fn test_sanitize_package_name() {
+    use palmodmanager_lib::workshop_bridge::sanitize_package_name;
+    assert_eq!(sanitize_package_name("My Super Mod! 1.0"), "My_Super_Mod__1_0");
+    assert_eq!(sanitize_package_name("___"), "PMM_WorkshopMod");
+    assert_eq!(sanitize_package_name("SimpleMod"), "SimpleMod");
+}
+

@@ -41,4 +41,4 @@ pub use compatibility::{
     check_mod_schema_compatibility,
 };
 
-pub use patch_risk::check_patch_risk_compatibility;
+pub use patch_risk::{check_patch_risk_compatibility, CoreAssetRule, CORE_ASSET_RULES};

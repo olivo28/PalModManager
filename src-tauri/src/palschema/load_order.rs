@@ -178,31 +178,3 @@ pub fn migrate_legacy_storage(game_path: &Path) -> Result<(), String> {
     Ok(())
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_version_at_least_0_7_0() {
-        assert!(is_version_at_least_0_7_0("0.7.0"));
-        assert!(is_version_at_least_0_7_0("v0.7.0"));
-        assert!(is_version_at_least_0_7_0("0.7.1"));
-        assert!(is_version_at_least_0_7_0("0.8.0"));
-        assert!(is_version_at_least_0_7_0("1.0.0"));
-        assert!(!is_version_at_least_0_7_0("0.6.9"));
-        assert!(!is_version_at_least_0_7_0("0.5.2"));
-        assert!(!is_version_at_least_0_7_0("unknown"));
-    }
-
-    #[test]
-    fn test_read_write_load_order() {
-        let temp_file = std::env::temp_dir().join(format!("pmm_test_lo_{}.json", uuid::Uuid::new_v4()));
-        let items = vec!["mod_b".to_string(), "mod_a".to_string()];
-
-        assert!(write_load_order(&temp_file, &items).is_ok());
-        let read = read_load_order(&temp_file).unwrap();
-        assert_eq!(read, vec!["mod_b".to_string(), "mod_a".to_string()]);
-
-        let _ = fs::remove_file(&temp_file);
-    }
-}

@@ -647,6 +647,3 @@ pub async fn reveal_ue4ss_log_in_explorer(
     .map_err(|e| format!("Task join error: {}", e))?
 }
 
-#[cfg(test)]
-#[path = "ue4ss_log_tests.rs"]
-mod tests;

@@ -1,5 +1,7 @@
-use super::*;
 use std::path::Path;
+use palmodmanager_lib::commands::scanner::{
+    parse_ue4ss_log_content, truncate_entries_preserving_severity, Ue4ssLogEntry,
+};
 
 #[test]
 fn test_parse_ue4ss_log_mod_lifecycle_and_errors() {

@@ -554,31 +554,3 @@ query GetPalworldMod($modId: ID!) {
     })
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_parse_library_format_filename() {
-        let parsed = parse_mod_filename("Upgradable Pal Spheres - 3.5.zip");
-        assert_eq!(parsed.name.as_deref(), Some("Upgradable Pal Spheres"));
-        assert_eq!(parsed.version.as_deref(), Some("3.5"));
-
-        let parsed_v = parse_mod_filename("Instant Auto Lockpick v2.zip");
-        assert_eq!(parsed_v.name.as_deref(), Some("Instant Auto Lockpick"));
-        assert_eq!(parsed_v.version.as_deref(), Some("2"));
-
-        let parsed_hyphen = parse_mod_filename("Integrated Storage Reworked-4.0.1.zip");
-        assert_eq!(parsed_hyphen.name.as_deref(), Some("Integrated Storage Reworked"));
-        assert_eq!(parsed_hyphen.version.as_deref(), Some("4.0.1"));
-
-        // Exact filenames from community report (Sama'el)
-        let parsed_legacy = parse_mod_filename("Upgradable Pal Spheres - Legacy Version 2208 4.0 2026-09-10T21-31Z ELRMvFOyI.zip");
-        assert_eq!(parsed_legacy.nexus_id, Some(2208));
-        assert_eq!(parsed_legacy.version.as_deref(), Some("4.0"));
-
-        let parsed_palschema_old = parse_mod_filename("Upgradable Pal Spheres (PalSchema) - Upgradable Pal Spheres - 3.5.zip");
-        assert_eq!(parsed_palschema_old.version.as_deref(), Some("3.5"));
-    }
-}
-

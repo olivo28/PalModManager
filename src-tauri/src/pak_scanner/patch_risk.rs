@@ -4,14 +4,15 @@ use crate::models::ModInfo;
 use super::types::PatchRiskNotice;
 use super::reader::list_pak_entries;
 
-struct CoreAssetRule {
-    pattern: &'static str,
-    category: &'static str,
-    risk: &'static str,
-    reason: &'static str,
+#[derive(Debug, Clone)]
+pub struct CoreAssetRule {
+    pub pattern: &'static str,
+    pub category: &'static str,
+    pub risk: &'static str,
+    pub reason: &'static str,
 }
 
-const CORE_ASSET_RULES: &[CoreAssetRule] = &[
+pub const CORE_ASSET_RULES: &[CoreAssetRule] = &[
     // 1. Base Camp & Palbox
     CoreAssetRule {
         pattern: "bp_palbasecampmodel",
@@ -170,50 +171,3 @@ pub fn check_patch_risk_compatibility(active_mods: &[ModInfo]) -> Vec<PatchRiskN
     notices
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_core_asset_rules_integrity() {
-        assert!(!CORE_ASSET_RULES.is_empty());
-        for rule in CORE_ASSET_RULES {
-            assert!(!rule.pattern.is_empty(), "Pattern cannot be empty");
-            assert!(!rule.category.is_empty(), "Category cannot be empty");
-            assert!(!rule.reason.is_empty(), "Reason cannot be empty");
-            assert!(
-                matches!(rule.risk, "Critical" | "High" | "Moderate"),
-                "Unexpected risk level: {}",
-                rule.risk
-            );
-        }
-    }
-
-    #[test]
-    fn test_rule_matching_patterns() {
-        let base_camp_asset = "pal/content/pal/blueprint/map/bp_palbasecampmodel.uasset";
-        let map_ui_asset = "pal/content/pal/ui/worldmap/wbp_worldmap.uasset";
-        let camera_asset = "pal/content/pal/blueprint/camera/bp_playercamera.uasset";
-        let safe_custom_asset = "pal/content/mypals/bp_mycustompal.uasset";
-
-        let find_rule = |path: &str| {
-            CORE_ASSET_RULES
-                .iter()
-                .find(|r| path.to_lowercase().contains(r.pattern))
-        };
-
-        let base_match = find_rule(base_camp_asset).expect("Should match base camp rule");
-        assert_eq!(base_match.category, "Base Camp");
-        assert_eq!(base_match.risk, "Critical");
-
-        let ui_match = find_rule(map_ui_asset).expect("Should match UI rule");
-        assert_eq!(ui_match.category, "UI / World Map");
-        assert_eq!(ui_match.risk, "Critical");
-
-        let cam_match = find_rule(camera_asset).expect("Should match camera rule");
-        assert_eq!(cam_match.category, "Camera / Player");
-        assert_eq!(cam_match.risk, "Critical");
-
-        assert!(find_rule(safe_custom_asset).is_none());
-    }
-}

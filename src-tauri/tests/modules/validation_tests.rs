@@ -40,3 +40,24 @@ fn test_map_object_validation_vanilla_recognition() {
     }
 }
 
+#[test]
+fn test_validate_empty_and_nonexistent_paths() {
+    use palmodmanager_lib::game_detector::validate_game_path_str;
+    assert!(validate_game_path_str("").is_err());
+    assert!(validate_game_path_str("   ").is_err());
+    assert!(validate_game_path_str(r"Z:\Definitely\Does\Not\Exist\12345").is_err());
+}
+
+#[test]
+fn test_extract_vdf_quoted_value() {
+    use palmodmanager_lib::game_detector::extract_vdf_quoted_value;
+    let line = r#"		"path"		"D:\\SteamLibrary""#;
+    assert_eq!(extract_vdf_quoted_value(line), Some(r"D:\\SteamLibrary".to_string()));
+
+    let app_line = r#"			"1623730"		"123456789""#;
+    assert_eq!(extract_vdf_quoted_value(app_line), Some("123456789".to_string()));
+
+    let invalid_line = r#"not quoted"#;
+    assert_eq!(extract_vdf_quoted_value(invalid_line), None);
+}
+

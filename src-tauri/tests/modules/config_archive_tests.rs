@@ -105,3 +105,94 @@ fn test_preview_and_apply_archived_config_with_ignored_files_and_keys() {
     assert!(!restored_ini.contains("UserSetting=100"));
 }
 
+#[test]
+fn test_diff_exact_match_configs_only_exact_names() {
+    use std::collections::HashMap;
+    use palmodmanager_lib::commands::install::diff_exact_match_configs;
+    use palmodmanager_lib::models::ModInfo;
+
+    let temp_dir = std::env::temp_dir().join(format!("test_exact_diff_{}", uuid::Uuid::new_v4()));
+    let mod_dir = temp_dir.join("PalSchema").join("mods").join("BetterBaseBuilding");
+    fs::create_dir_all(&mod_dir.join("blueprints")).unwrap();
+
+    // Old file 1: Config with modified user key
+    let old_config_file = "config/settings.json".to_string();
+    let old_content = "{\"Speed\": 10, \"AutoSave\": true}".to_string();
+
+    // Old file 2: 0.4x ranch option
+    let old_ranch_file = "blueprints/BuildingResize Ranch X 0.4.jsonc".to_string();
+    let old_ranch_content = "{\"Scale\": 0.4}".to_string();
+
+    let mut old_snapshot = HashMap::new();
+    old_snapshot.insert(old_config_file.to_lowercase(), (old_config_file.clone(), old_content));
+    old_snapshot.insert(old_ranch_file.to_lowercase(), (old_ranch_file.clone(), old_ranch_content));
+
+    // Now newly installed mod has:
+    // 1. config/settings.json with default Speed 5
+    let new_config_path = mod_dir.join("config").join("settings.json");
+    fs::create_dir_all(new_config_path.parent().unwrap()).unwrap();
+    fs::write(&new_config_path, "{\"Speed\": 5, \"AutoSave\": true}").unwrap();
+
+    // 2. blueprints/BuildingResize Ranch X 0.5.jsonc (different filename!)
+    let new_ranch_path = mod_dir.join("blueprints").join("BuildingResize Ranch X 0.5.jsonc");
+    fs::write(&new_ranch_path, "{\"Scale\": 0.5}").unwrap();
+
+    let mod_info = ModInfo {
+        id: "bbb".to_string(),
+        name: "BetterBaseBuilding".to_string(),
+        mod_type: palmodmanager_lib::models::ModType::PalSchema,
+        nexus_mod_id: None,
+        nexus_url: None,
+        nexus_author: None,
+        nexus_summary: None,
+        nexus_picture_url: None,
+        nexus_endorsements: None,
+        nexus_downloads: None,
+        version: "2.2".to_string(),
+        install_date: "".to_string(),
+        source_zip: "".to_string(),
+        config_path: None,
+        config_paths: None,
+        config_type: None,
+        enabled: true,
+        game_path: mod_dir.to_string_lossy().to_string(),
+        disabled_path: "".to_string(),
+        pak_destination: None,
+        has_enabled_txt: false,
+        mods_txt_order: None,
+        extra_files: vec![],
+        nexus_description: None,
+        nexus_version_cached: None,
+        nexus_cached_at: None,
+        nexus_category: None,
+        nexus_tags: vec![],
+        github_repo: None,
+        github_version: None,
+        github_cached_at: None,
+        update_date: None,
+        library_zip: None,
+        ignored_version: None,
+        nexus_file_id: None,
+        ignored_keys: None,
+        has_pending_update: None,
+        origin_load_method: None,
+        custom_notes: None,
+        original_name: None,
+        custom_name: None,
+        fomod_choices: None,
+        palschema_mod_id: None,
+    };
+
+    let diffs = diff_exact_match_configs(&old_snapshot, &temp_dir, &mod_info);
+
+    // Result should only include settings.json because it matches exact path!
+    // Ranch 0.4 vs Ranch 0.5 must NEVER match or diff!
+    assert_eq!(diffs.len(), 1);
+    assert_eq!(diffs[0].file_name, "config/settings.json");
+    assert_eq!(diffs[0].keys_user_changed.len(), 1);
+    assert_eq!(diffs[0].keys_user_changed[0].key, "Speed");
+
+    let _ = fs::remove_dir_all(&temp_dir);
+}
+
+

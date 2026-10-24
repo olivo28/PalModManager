@@ -6,9 +6,6 @@ pub mod log_correlator;
 pub mod support_bundle;
 pub mod watcher;
 
-#[cfg(test)]
-mod tests;
-
 use std::path::{Path, PathBuf};
 use tauri::State;
 use types::{ActiveModSnapshot, CrashHistoryItem, SupportBundleResult, UnifiedCrashReport};
