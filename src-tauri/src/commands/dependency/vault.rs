@@ -49,6 +49,17 @@ pub fn sanitize_version_tag(raw: &str, _dep_type: &str) -> String {
     s.to_string()
 }
 
+pub fn sanitize_vault_filename(filename: &str) -> Result<String, String> {
+    let p = std::path::Path::new(filename);
+    if p.components().count() != 1 {
+        return Err("Filename must be a single file component without directory traversal".to_string());
+    }
+    match p.components().next() {
+        Some(std::path::Component::Normal(c)) => Ok(c.to_string_lossy().to_string()),
+        _ => Err("Invalid filename component".to_string()),
+    }
+}
+
 pub fn extract_version_from_vault_filename(filename: &str, dep_type: &str) -> String {
     sanitize_version_tag(filename, dep_type)
 }
@@ -181,8 +192,9 @@ pub async fn install_dependency_from_vault(dep_type: String, filename: String, s
     if game_path.is_empty() || program_path.is_empty() {
         return Err("Game path or program path not configured".to_string());
     }
+    let safe_name = sanitize_vault_filename(&filename)?;
     let vault_dir = get_vault_dir(&program_path, &dep_type);
-    let zip_file = vault_dir.join(&filename);
+    let zip_file = vault_dir.join(&safe_name);
     if !zip_file.exists() {
         return Err(format!("Vault archive not found: {}", filename));
     }
@@ -230,8 +242,9 @@ pub fn delete_dependency_vault_entry(dep_type: String, filename: String, state: 
         let locked = state.data.lock().map_err(|e| e.to_string())?;
         locked.settings.program_path.clone()
     };
+    let safe_name = sanitize_vault_filename(&filename)?;
     let vault_dir = get_vault_dir(&program_path, &dep_type);
-    let target = vault_dir.join(&filename);
+    let target = vault_dir.join(&safe_name);
     if target.exists() {
         fs::remove_file(&target).map_err(|e| format!("Failed to delete archive: {}", e))?;
     }

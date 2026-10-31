@@ -29,6 +29,7 @@ pub fn get_current_profile(state: State<AppState>) -> Result<Profile, String> {
 pub async fn switch_profile_command(
     profile_id: String,
     state: State<'_, AppState>,
+    app_handle: tauri::AppHandle,
 ) -> Result<Value, String> {
     let program_path = {
         let data = state.data.lock().map_err(|e| e.to_string())?;
@@ -46,10 +47,10 @@ pub async fn switch_profile_command(
 
     let _guard = crate::watcher::pause_watcher_guard();
 
-    // 1. Switch profile (backup current, restore target game files)
+    // 1. Switch profile using differential delta engine with progress emission
     {
         let mut data = state.data.lock().map_err(|e| e.to_string())?;
-        profiles::switch_profile(&mut data, &program_path, &target_profile)?;
+        profiles::switch_profile_with_handle(&mut data, &program_path, &target_profile, Some(&app_handle))?;
     }
 
     // 2. Re-scan disk to get the actual mods present for the new profile
@@ -60,7 +61,9 @@ pub async fn switch_profile_command(
         (data.settings.game_path.clone(), data.mods.clone(), data.current_profile_id.clone(), ids)
     };
 
-    let fresh_mods = crate::commands::mod_commands::scan_mods_internal(&game_path, &program_path, &current_profile_id, &installed_ids, &db_mods);
+    let fresh_mods = tauri::async_runtime::spawn_blocking(move || {
+        crate::commands::mod_commands::scan_mods_internal(&game_path, &program_path, &current_profile_id, &installed_ids, &db_mods)
+    }).await.map_err(|e| e.to_string())?;
 
     // 3. Apply the fresh scan into state and sync profile
     let profile_mods = {
@@ -76,7 +79,7 @@ pub async fn switch_profile_command(
         let data = state.data.lock().map_err(|e| e.to_string())?;
         data.clone()
     };
-    db::save_db(&program_path, &data_clone).map_err(|e| e.to_string())?;
+    db::save_db(&data_clone.settings.program_path, &data_clone).map_err(|e| e.to_string())?;
 
     if !data_clone.settings.game_path.is_empty() {
         let _ = crate::altermatic::sync_load_list(

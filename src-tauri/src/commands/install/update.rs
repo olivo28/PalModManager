@@ -202,7 +202,14 @@ pub async fn update_mod_command(
         }
         let final_m = if let Some(existing) = data.mods.iter_mut().find(|m| m.id == mod_id) {
             existing.update_date = Some(now.clone());
-            existing.source_zip = zip_filename.clone();
+            // Prefer the sanitized library zip name so future library reconciliation
+            // can match via source_zip. Fall back to the raw download filename only
+            // when the archive was never copied into the library (e.g. already-in-lib path).
+            existing.source_zip = if !updated_mod.source_zip.is_empty() {
+                updated_mod.source_zip.clone()
+            } else {
+                zip_filename.clone()
+            };
             existing.version = final_version.clone();
 
             if let Some(ref info) = nexus_info {

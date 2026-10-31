@@ -331,7 +331,21 @@ export async function handleProfileChange(profileId: string): Promise<void> {
     const targetProf = profiles.find(p => p.id === profileId);
     const targetName = targetProf ? targetProf.name : profileId;
     showToast(t('toasts.profile_switching', { name: targetName }), 'info');
-    const mods = await switchProfile(profileId);
+
+    const { listen } = await import('@tauri-apps/api/event');
+    const unlisten = await listen<{ stage: string; modName: string; current: number; total: number; percent: number }>(
+      'profile-switch-progress',
+      (e) => {
+        console.log(`[ProfileSwitch] ${e.payload.stage}: ${e.payload.modName} (${e.payload.percent}%)`);
+      }
+    );
+
+    let mods;
+    try {
+      mods = await switchProfile(profileId);
+    } finally {
+      unlisten();
+    }
 
     clearOriginalContent();
 

@@ -36,8 +36,9 @@ pub use core::{
 };
 
 pub use lifecycle::{
-    set_profile_mod_state, switch_profile, create_profile, clone_profile,
-    delete_profile, clear_profile, rename_profile,
+    set_profile_mod_state, switch_profile, switch_profile_with_handle,
+    create_profile, clone_profile, delete_profile, clear_profile, rename_profile,
+    compute_profile_delta, apply_profile_delta, ProfileDelta, ProfileSwitchProgressPayload,
 };
 
 pub use export_import::{

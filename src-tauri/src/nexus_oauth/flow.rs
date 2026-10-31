@@ -170,9 +170,34 @@ pub fn extract_code_and_state(input: &str) -> Result<(String, Option<String>), S
     Err("Could not extract authorization code from provided input".to_string())
 }
 
+fn sanitize_oauth_input(input: &str) -> String {
+    if let Ok(mut parsed) = url::Url::parse(input) {
+        let pairs: Vec<(String, String)> = parsed.query_pairs()
+            .map(|(k, v)| {
+                if k == "code" || k == "state" {
+                    (k.to_string(), "[REDACTED]".to_string())
+                } else {
+                    (k.to_string(), v.to_string())
+                }
+            })
+            .collect();
+        parsed.query_pairs_mut().clear().extend_pairs(pairs);
+        parsed.to_string()
+    } else if input.contains("code=") || input.contains("state=") {
+        "[REDACTED_OAUTH_PAYLOAD]".to_string()
+    } else {
+        let len = input.trim().len();
+        if len > 8 {
+            format!("[REDACTED_CODE (length {})]", len)
+        } else {
+            "[REDACTED_CODE]".to_string()
+        }
+    }
+}
+
 /// Parse callback URL / manual code and exchange authorization code for access and refresh tokens
 pub async fn handle_oauth_callback(callback_url: &str) -> Result<NexusAccountInfo, String> {
-    crate::logger::log(&format!("handle_oauth_callback: Processing URL/Code '{}'", callback_url));
+    crate::logger::log(&format!("handle_oauth_callback: Processing payload '{}'", sanitize_oauth_input(callback_url)));
 
     let (code, state_opt) = extract_code_and_state(callback_url)?;
 

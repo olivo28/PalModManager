@@ -434,24 +434,30 @@ pub fn import_profile_pack_internal(
             let mut buf = Vec::new();
             if item_file.read_to_end(&mut buf).is_ok() {
                 let clean_sub = &file_name[5..]; // Strip "mods/"
-                let target_dest: Option<PathBuf> = if clean_sub.starts_with("UE4SS/") {
-                    Some(profile_checker.ue4ss_mods_dir.join(&clean_sub[6..]))
+                let (base_dir, sub_path): (&Path, &str) = if clean_sub.starts_with("UE4SS/") {
+                    (&profile_checker.ue4ss_mods_dir, &clean_sub[6..])
                 } else if clean_sub.starts_with("PalSchema/") {
-                    Some(profile_checker.palschema_mods_dir.join(&clean_sub[10..]))
+                    (&profile_checker.palschema_mods_dir, &clean_sub[10..])
                 } else if clean_sub.starts_with("Paks/") {
-                    Some(profile_checker.paks_dir.join(&clean_sub[5..]))
+                    (&profile_checker.paks_dir, &clean_sub[5..])
                 } else if clean_sub.starts_with("LogicMods/") {
-                    Some(profile_checker.logic_mods_dir.join(&clean_sub[10..]))
+                    (&profile_checker.logic_mods_dir, &clean_sub[10..])
                 } else {
-                    None
+                    continue;
                 };
 
-                if let Some(dest_p) = target_dest {
-                    if let Some(parent) = dest_p.parent() {
-                        let _ = fs::create_dir_all(parent);
-                    }
-                    let _ = fs::write(&dest_p, &buf);
+                let rel = Path::new(sub_path);
+                let is_safe = rel.components().all(|c| matches!(c, std::path::Component::Normal(_)));
+                if !is_safe {
+                    crate::logger::log(&format!("import_profile_pack: Rejected suspicious zip entry '{}'", file_name));
+                    continue;
                 }
+
+                let dest_p = base_dir.join(rel);
+                if let Some(parent) = dest_p.parent() {
+                    let _ = fs::create_dir_all(parent);
+                }
+                let _ = fs::write(&dest_p, &buf);
             }
         }
     }
