@@ -363,3 +363,68 @@ fn test_sanitize_package_name() {
     assert_eq!(sanitize_package_name("SimpleMod"), "SimpleMod");
 }
 
+#[test]
+fn test_workshop_hybrid_mod_with_unhandled_logicmods_pak() {
+    use palmodmanager_lib::models::RouteType;
+    use palmodmanager_lib::zip_handler::workshop_rule::try_build_workshop_manifest;
+
+    let env = TestEnv::new_steam_win64();
+    let info_val = json!({
+        "ModName": "Pal Work Priority",
+        "PackageName": "PalWorkPriority",
+        "Version": "0.5.0",
+        "Author": "AuthorName",
+        "InstallRule": [
+            {
+                "Type": "UE4SS",
+                "Targets": ["Mods/NativeMods/UE4SS/Mods/PalWorkPriority"]
+            }
+        ]
+    });
+
+    let archive_files = vec![
+        "INSTALL.txt".to_string(),
+        "Mods/NativeMods/UE4SS/Mods/PalWorkPriority/scripts/main.lua".to_string(),
+        "Mods/NativeMods/UE4SS/Mods/PalWorkPriority/enabled.txt".to_string(),
+        "Pal/Content/Paks/LogicMods/PalWorkPriority.pak".to_string(),
+    ];
+
+    let resolved = try_resolve_workshop_routing(&info_val, &archive_files, &env.game_root)
+        .expect("Should resolve hybrid workshop routing with companion pak");
+
+    assert_eq!(resolved.folder_name, "PalWorkPriority");
+    assert_eq!(resolved.display_name, "Pal Work Priority");
+    assert_eq!(resolved.mod_type, ModType::Hybrid);
+
+    // Verify UE4SS route exists
+    let lua_route = resolved.routes.iter().find(|r| r.zip_path.contains("main.lua"))
+        .expect("main.lua route must exist");
+    assert_eq!(lua_route.route_type, RouteType::Ue4ss);
+    assert!(lua_route.dest_path.contains("PalWorkPriority"));
+
+    // Verify companion .pak route exists and is mapped to LogicMods
+    let pak_route = resolved.routes.iter().find(|r| r.zip_path.ends_with("PalWorkPriority.pak"))
+        .expect("PalWorkPriority.pak route must exist");
+    assert_eq!(pak_route.route_type, RouteType::LogicMods);
+    let dest_norm = pak_route.dest_path.replace('\\', "/");
+    assert!(dest_norm.contains("Pal/Content/Paks/LogicMods/PalWorkPriority.pak"));
+
+    // Verify INSTALL.txt is ignored
+    assert!(!resolved.routes.iter().any(|r| r.zip_path == "INSTALL.txt"));
+
+    // Verify manifest builder preserves Nexus ID and correctly propagates flags
+    let manifest = try_build_workshop_manifest(
+        &info_val,
+        &archive_files,
+        "PalWorkPriority-5376-0-5.zip",
+        &env.game_root,
+        None,
+    ).expect("Manifest build must succeed");
+
+    assert_eq!(manifest.mod_type, ModType::Hybrid);
+    assert!(manifest.has_pak);
+    assert!(manifest.has_ue4ss);
+    assert_eq!(manifest.nexus_mod_id, Some(5376));
+}
+
+

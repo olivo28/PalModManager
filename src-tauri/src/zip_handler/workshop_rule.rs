@@ -215,6 +215,85 @@ pub fn try_resolve_workshop_routing(
         }
     }
 
+    // 3. Fallback pass: catch companion files (such as .pak/.ucas/.utoc or loose scripts) not covered by author's InstallRule
+    for file in archive_files {
+        if handled_files.contains(file) {
+            continue;
+        }
+
+        let file_norm = file.replace('\\', "/");
+        let file_rel = if !root_prefix.is_empty() && file_norm.starts_with(&root_prefix) {
+            &file_norm[root_prefix.len()..]
+        } else {
+            &file_norm
+        };
+
+        let file_clean = file_rel.trim_start_matches('.').trim_start_matches('/').trim_start_matches('\\');
+        let file_lower = file_clean.to_lowercase();
+
+        // Skip directory entries and metadata
+        if file.ends_with('/') || file.ends_with('\\') || file_clean.is_empty() {
+            continue;
+        }
+
+        if file_lower == "info.json"
+            || file_lower.ends_with("/info.json")
+            || file_lower == "thumbnail.png"
+            || file_lower == "thumbnail.jpg"
+            || file_lower == "preview.png"
+            || file_lower == "preview.jpg"
+            || file_lower == ".workshop.json"
+            || file_lower.ends_with("/.workshop.json")
+        {
+            continue;
+        }
+
+        // Skip plain documentation / readme files in root
+        let is_root_doc = !file_clean.contains('/') && (
+            file_lower.ends_with(".txt")
+            || file_lower.ends_with(".md")
+            || file_lower.ends_with(".url")
+            || file_lower.ends_with(".png")
+            || file_lower.ends_with(".jpg")
+            || file_lower.ends_with(".jpeg")
+            || file_lower.ends_with(".pdf")
+        );
+        if is_root_doc {
+            continue;
+        }
+
+        if file_lower.ends_with(".pak") || file_lower.ends_with(".ucas") || file_lower.ends_with(".utoc") {
+            has_pak = true;
+            let (dest_full, rtype) = if let Some(idx) = file_lower.find("pal/content/paks/") {
+                let sub = &file_clean[idx..];
+                let rt = if file_lower.contains("logicmods") { RouteType::LogicMods } else { RouteType::Pak };
+                (game_path.join(sub), rt)
+            } else if file_lower.contains("logicmods") {
+                let fname = Path::new(file_clean).file_name().and_then(|n| n.to_str()).unwrap_or(file_clean);
+                (game_path.join("Pal").join("Content").join("Paks").join("LogicMods").join(fname), RouteType::LogicMods)
+            } else {
+                let fname = Path::new(file_clean).file_name().and_then(|n| n.to_str()).unwrap_or(file_clean);
+                (paks_dir.join(fname), RouteType::Pak)
+            };
+
+            routes.push(FileRoute {
+                zip_path: file.clone(),
+                dest_path: dest_full.to_string_lossy().to_string(),
+                route_type: rtype,
+            });
+            handled_files.insert(file.clone());
+        } else if file_lower.ends_with(".lua") || file_lower.ends_with(".dll") {
+            has_ue4ss = true;
+            let dest_full = std_ue4ss.join("Mods").join(package_name).join(file_clean);
+            routes.push(FileRoute {
+                zip_path: file.clone(),
+                dest_path: dest_full.to_string_lossy().to_string(),
+                route_type: RouteType::Ue4ss,
+            });
+            handled_files.insert(file.clone());
+        }
+    }
+
     if routes.is_empty() {
         return None;
     }
@@ -256,7 +335,7 @@ pub fn try_build_workshop_manifest(
         display_name: custom_display_name.map(|s| s.to_string()).unwrap_or(resolved.display_name),
         mod_type: resolved.mod_type,
         routes: resolved.routes,
-        nexus_mod_id: None,
+        nexus_mod_id: parsed_nexus.nexus_id,
         nexus_file_id: parsed_nexus.nexus_file_id,
         has_pak,
         has_ue4ss,

@@ -4,7 +4,7 @@
 >
 > A high-performance desktop application for managing, installing, inspecting, configuring, and developing Palworld mods across Steam and Xbox Game Pass PC environments.
 
-[![Version](https://img.shields.io/badge/version-1.7.2-blue)](https://github.com/olivo28/PalModManager/releases)
+[![Version](https://img.shields.io/badge/version-1.7.4-blue)](https://github.com/olivo28/PalModManager/releases)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)](https://github.com/olivo28/PalModManager)
 [![Palworld](https://img.shields.io/badge/game-Palworld-orange)](https://www.palworldgame.com/)
