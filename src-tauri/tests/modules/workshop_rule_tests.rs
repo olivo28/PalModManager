@@ -427,4 +427,90 @@ fn test_workshop_hybrid_mod_with_unhandled_logicmods_pak() {
     assert_eq!(manifest.nexus_mod_id, Some(5376));
 }
 
+#[test]
+fn test_workshop_tri_mod_with_ue4ss_pak_and_palschema() {
+    use palmodmanager_lib::models::RouteType;
+    use palmodmanager_lib::zip_handler::workshop_rule::try_build_workshop_manifest;
+
+    let env = TestEnv::new_steam_win64();
+    let info_val = json!({
+        "ModName": "Palvolve",
+        "PackageName": "Palvolve",
+        "Version": "2.1.3",
+        "Author": "AuthorName",
+        "InstallRule": [
+            {
+                "Type": "UE4SS",
+                "Targets": ["Mods/Palvolve"]
+            }
+        ]
+    });
+
+    let archive_files = vec![
+        "CHANGELOG.md".to_string(),
+        "LICENSE".to_string(),
+        "Mods/Palvolve/Info.json".to_string(),
+        "Mods/Palvolve/scripts/main.lua".to_string(),
+        "Mods/Palvolve/dlls/main.dll".to_string(),
+        "Mods/Palvolve/enabled.txt".to_string(),
+        "Pal/Content/Paks/LogicMods/Palvolve.pak".to_string(),
+        "Mods/PalSchema/mods/Palvolve/blueprints/palvolve_bench.json".to_string(),
+        "Mods/PalSchema/mods/Palvolve/buildings/palvolve_extractor.json".to_string(),
+        "Mods/PalSchema/mods/Palvolve/metadata.json".to_string(),
+        "Mods/PalSchema/mods/Palvolve/resources/images/adaptionstone_dark.png".to_string(),
+        "Mods/PalSchema/mods/Palvolve/translations/en/items.json".to_string(),
+    ];
+
+    let resolved = try_resolve_workshop_routing(&info_val, &archive_files, &env.game_root)
+        .expect("Should resolve tri-mod workshop routing (UE4SS + PalSchema + PAK)");
+
+    assert_eq!(resolved.folder_name, "Palvolve");
+    assert_eq!(resolved.display_name, "Palvolve");
+    assert_eq!(resolved.mod_type, ModType::Hybrid);
+
+    // 1. Verify UE4SS route exists
+    let lua_route = resolved.routes.iter().find(|r| r.zip_path.contains("main.lua"))
+        .expect("main.lua route must exist");
+    assert_eq!(lua_route.route_type, RouteType::Ue4ss);
+    assert!(lua_route.dest_path.contains("Palvolve"));
+
+    // 2. Verify companion LogicMods .pak route exists
+    let pak_route = resolved.routes.iter().find(|r| r.zip_path.ends_with("Palvolve.pak"))
+        .expect("Palvolve.pak route must exist");
+    assert_eq!(pak_route.route_type, RouteType::LogicMods);
+    let pak_dest_norm = pak_route.dest_path.replace('\\', "/");
+    assert!(pak_dest_norm.contains("Pal/Content/Paks/LogicMods/Palvolve.pak"));
+
+    // 3. Verify PalSchema routes exist and are properly classified
+    let schema_route = resolved.routes.iter().find(|r| r.zip_path.contains("palvolve_bench.json"))
+        .expect("palvolve_bench.json route must exist");
+    assert_eq!(schema_route.route_type, RouteType::PalSchema);
+    let schema_dest_norm = schema_route.dest_path.replace('\\', "/");
+    assert!(schema_dest_norm.contains("PalSchema/mods/Palvolve/blueprints/palvolve_bench.json"));
+
+    let meta_route = resolved.routes.iter().find(|r| r.zip_path.contains("metadata.json"))
+        .expect("metadata.json route must exist");
+    assert_eq!(meta_route.route_type, RouteType::PalSchema);
+
+    // 4. Verify CHANGELOG and LICENSE are ignored
+    assert!(!resolved.routes.iter().any(|r| r.zip_path == "CHANGELOG.md"));
+    assert!(!resolved.routes.iter().any(|r| r.zip_path == "LICENSE"));
+
+    // 5. Build manifest and verify all three flags and Nexus ID extraction
+    let manifest = try_build_workshop_manifest(
+        &info_val,
+        &archive_files,
+        "Palvolve 2.1.3 3976 2.1.3 2026-11-09T19-03Z 5V0tE6DXD.zip",
+        &env.game_root,
+        None,
+    ).expect("Manifest build must succeed");
+
+    assert_eq!(manifest.mod_type, ModType::Hybrid);
+    assert!(manifest.has_pak, "Manifest must recognize companion PAK");
+    assert!(manifest.has_ue4ss, "Manifest must recognize UE4SS");
+    assert!(manifest.has_palschema, "Manifest must recognize PalSchema");
+    assert_eq!(manifest.nexus_mod_id, Some(3976), "Must extract Nexus ID 3976");
+}
+
+
 

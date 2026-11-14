@@ -21,9 +21,15 @@ pub async fn launch_game(state: State<'_, AppState>) -> Result<(), String> {
     }
 
     let path = Path::new(&game_path);
-    let _ = crate::altermatic::sync_load_list(path, &enabled_mod_ids, &all_mods);
-    let wingdk = path.join("Pal").join("Binaries").join("WinGDK");
-    let is_xbox = wingdk.exists();
+    let canonical_root = crate::dependency_checker::detect_game_root(path).unwrap_or_else(|| path.to_path_buf());
+    let root = &canonical_root;
+    let _ = crate::altermatic::sync_load_list(root, &enabled_mod_ids, &all_mods);
+    let wingdk = root.join("Pal").join("Binaries").join("WinGDK");
+    let is_xbox = wingdk.exists()
+        || root.join("gamelaunchhelper.exe").exists()
+        || root.parent().map(|p| p.join("gamelaunchhelper.exe").exists()).unwrap_or(false)
+        || root.join("MicrosoftGame.config").exists()
+        || root.parent().map(|p| p.join("MicrosoftGame.config").exists()).unwrap_or(false);
 
     let enabled_mods: Vec<_> = all_mods
         .iter()
@@ -54,14 +60,87 @@ pub async fn launch_game(state: State<'_, AppState>) -> Result<(), String> {
     }
 
     if is_xbox {
-        let exe_path = wingdk.join("Palworld-WinGDK-Shipping.exe");
-        if exe_path.exists() {
-            std::process::Command::new(&exe_path)
-                .current_dir(wingdk)
+        let shipping_exe = wingdk.join("Palworld-WinGDK-Shipping.exe");
+        let mut launched = false;
+
+        // Tier 1: Direct WinGDK shipping binary
+        if shipping_exe.exists() {
+            crate::logger::log(&format!("launch_game: Spawning WinGDK shipping binary: {}", shipping_exe.display()));
+            match std::process::Command::new(&shipping_exe)
+                .current_dir(&wingdk)
                 .spawn()
-                .map_err(|e| format!("Failed to launch Game Pass version: {}", e))?;
-        } else {
-            return Err("Palworld-WinGDK-Shipping.exe not found in Binaries/WinGDK".to_string());
+            {
+                Ok(_) => {
+                    launched = true;
+                }
+                Err(e) => {
+                    crate::logger::log(&format!("launch_game: Direct WinGDK launch failed ({}), trying fallbacks...", e));
+                }
+            }
+        }
+
+        // Tier 2: gamelaunchhelper.exe (Official Microsoft Gaming Services launcher wrapper)
+        if !launched {
+            let helper_candidates = [
+                root.join("gamelaunchhelper.exe"),
+                root.parent().map(|p| p.join("gamelaunchhelper.exe")).unwrap_or_default(),
+                path.join("gamelaunchhelper.exe"),
+            ];
+            for helper in &helper_candidates {
+                if helper.exists() {
+                    let helper_dir = helper.parent().unwrap_or(root);
+                    crate::logger::log(&format!("launch_game: Spawning Xbox gamelaunchhelper: {}", helper.display()));
+                    if std::process::Command::new(helper).current_dir(helper_dir).spawn().is_ok() {
+                        launched = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Tier 3: Palworld.exe launcher stub
+        if !launched {
+            let palworld_exe_candidates = [
+                root.join("Palworld.exe"),
+                root.parent().map(|p| p.join("Palworld.exe")).unwrap_or_default(),
+                path.join("Palworld.exe"),
+            ];
+            for pexe in &palworld_exe_candidates {
+                if pexe.exists() {
+                    let pexe_dir = pexe.parent().unwrap_or(root);
+                    crate::logger::log(&format!("launch_game: Spawning Palworld.exe stub: {}", pexe.display()));
+                    if std::process::Command::new(pexe).current_dir(pexe_dir).spawn().is_ok() {
+                        launched = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Tier 4: Windows Shell AppX Protocol (Native Xbox App registration)
+        #[cfg(target_os = "windows")]
+        if !launched {
+            use std::os::windows::process::CommandExt;
+            crate::logger::log("launch_game: Spawning Xbox App via shell:AppsFolder/PocketpairInc.Palworld_ad4psfrxyesvt!App...");
+            if std::process::Command::new("cmd")
+                .args(&["/C", "start", "", "shell:AppsFolder\\PocketpairInc.Palworld_ad4psfrxyesvt!App"])
+                .creation_flags(0x08000000) // CREATE_NO_WINDOW
+                .spawn()
+                .is_ok()
+            {
+                launched = true;
+            }
+        }
+
+        if !launched {
+            return Err(
+                "Palworld-WinGDK-Shipping.exe was not found in Pal/Binaries/WinGDK, and no Xbox launch wrappers were available.\n\n\
+                Why this happens:\n\
+                • Antivirus / Windows Defender False Positive: Antivirus software often falsely flags and quarantines 'Palworld-WinGDK-Shipping.exe'. Please check your Antivirus / Windows Defender Protection History and restore or whitelist the file.\n\
+                • Incomplete Xbox Game Pass Install: Open the Xbox App on PC, navigate to Palworld -> click '...' -> Manage -> Files -> click 'Verify and Repair'.\n\
+                • Path verification: Ensure your game path in Settings points to the Palworld installation folder (e.g. C:\\XboxGames\\Palworld\\Content)."
+                .to_string(),
+            );
         }
     } else {
         #[cfg(target_os = "windows")]

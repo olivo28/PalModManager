@@ -202,6 +202,9 @@ fn get_candidate_game_paths() -> Vec<PathBuf> {
             // Xbox Game Pass locations
             candidates.push(PathBuf::from(format!(r"{}:\XboxGames\Palworld\Content", d)));
             candidates.push(PathBuf::from(format!(r"{}:\XboxGames\Palworld", d)));
+            candidates.push(PathBuf::from(format!(r"{}:\ModifiableWindowsApps\Palworld", d)));
+            candidates.push(PathBuf::from(format!(r"{}:\Games\XboxGames\Palworld\Content", d)));
+            candidates.push(PathBuf::from(format!(r"{}:\Games\XboxGames\Palworld", d)));
         }
     }
 

@@ -282,6 +282,50 @@ pub fn try_resolve_workshop_routing(
                 route_type: rtype,
             });
             handled_files.insert(file.clone());
+        } else if file_lower.contains("palschema/mods/") {
+            has_palschema = true;
+            let idx = file_lower.find("palschema/mods/").unwrap();
+            let sub = &file_clean[idx + "palschema/mods/".len()..];
+            let dest_full = std_ue4ss.join("Mods").join("PalSchema").join("mods").join(sub);
+            routes.push(FileRoute {
+                zip_path: file.clone(),
+                dest_path: dest_full.to_string_lossy().to_string(),
+                route_type: RouteType::PalSchema,
+            });
+            handled_files.insert(file.clone());
+        } else if file_lower.contains("palschema/") {
+            has_palschema = true;
+            let idx = file_lower.find("palschema/").unwrap();
+            let sub = &file_clean[idx + "palschema/".len()..];
+            let sub_parts: Vec<&str> = sub.split('/').filter(|s| !s.is_empty()).collect();
+            let dest_full = if let Some(first) = sub_parts.first() {
+                if crate::zip_handler::naming::PALSCHEMA_FOLDERS.contains(&first.to_lowercase().as_str()) {
+                    std_ue4ss.join("Mods").join("PalSchema").join("mods").join(package_name).join(sub)
+                } else {
+                    std_ue4ss.join("Mods").join("PalSchema").join("mods").join(sub)
+                }
+            } else {
+                std_ue4ss.join("Mods").join("PalSchema").join("mods").join(package_name).join(sub)
+            };
+            routes.push(FileRoute {
+                zip_path: file.clone(),
+                dest_path: dest_full.to_string_lossy().to_string(),
+                route_type: RouteType::PalSchema,
+            });
+            handled_files.insert(file.clone());
+        } else if {
+            let parts: Vec<&str> = file_lower.split('/').collect();
+            !parts.contains(&"scripts") && !parts.contains(&"dlls") && !parts.contains(&"content") && !parts.contains(&"logicmods") && !parts.contains(&"~mods") &&
+            parts.iter().any(|part| crate::zip_handler::naming::PALSCHEMA_FOLDERS.contains(part))
+        } {
+            has_palschema = true;
+            let dest_full = std_ue4ss.join("Mods").join("PalSchema").join("mods").join(package_name).join(file_clean);
+            routes.push(FileRoute {
+                zip_path: file.clone(),
+                dest_path: dest_full.to_string_lossy().to_string(),
+                route_type: RouteType::PalSchema,
+            });
+            handled_files.insert(file.clone());
         } else if file_lower.ends_with(".lua") || file_lower.ends_with(".dll") {
             has_ue4ss = true;
             let dest_full = std_ue4ss.join("Mods").join(package_name).join(file_clean);
@@ -298,7 +342,8 @@ pub fn try_resolve_workshop_routing(
         return None;
     }
 
-    let mod_type = if (has_ue4ss || has_lua || has_palschema) && has_pak {
+    let count = (has_ue4ss || has_lua) as u8 + has_palschema as u8 + has_pak as u8;
+    let mod_type = if count > 1 {
         ModType::Hybrid
     } else if has_palschema {
         ModType::PalSchema
