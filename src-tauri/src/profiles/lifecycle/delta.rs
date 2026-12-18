@@ -6,7 +6,7 @@ use crate::models::{AppData, ModInfo, Profile};
 use crate::profiles::core::{cleanup_profile_enabled_ids, sync_current_profile_states, mod_matches_profile_entry};
 use crate::profiles::utils::{ensure_profile_structure, get_profile_dir};
 use crate::profiles::actions::{disable_mod_internal, enable_mod_internal};
-use super::backup_restore::restore_profile_files_to_game;
+use super::backup_restore::{backup_game_files_to_profile, restore_profile_files_to_game};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -36,10 +36,19 @@ pub fn compute_profile_delta(
     target_profile: &Profile,
     program_path: &str,
 ) -> ProfileDelta {
-    let is_full_wipe_required = match current_profile {
-        Some(cur) => cur.dependency_mode != target_profile.dependency_mode,
-        None => true,
-    };
+    let target_dir = get_profile_dir(program_path, &target_profile.id);
+    let has_full_backup_pending = ["paks", "logicmods", "ue4ss_mods", "palschema"]
+        .iter()
+        .any(|sub| {
+            let p = target_dir.join(sub);
+            p.exists() && fs::read_dir(&p).map(|mut d| d.next().is_some()).unwrap_or(false)
+        });
+
+    let is_full_wipe_required = has_full_backup_pending
+        || match current_profile {
+            Some(cur) => cur.dependency_mode != target_profile.dependency_mode,
+            None => true,
+        };
 
     if is_full_wipe_required {
         return ProfileDelta {
@@ -161,14 +170,28 @@ pub fn apply_profile_delta(
         }
     }
 
-    // 2. Fall back to full restore only if required by dependency mode divergence
+    // 2. Fall back to full restore only if required by dependency mode divergence or pending full backup
     if delta.is_full_wipe_required {
         emit_progress("restoring_full", "", 0, 1);
+        if !current_id.is_empty() && !game_path.is_empty() {
+            if let Some(cur_profile) = data.profiles.iter().find(|p| p.id == current_id).cloned() {
+                let current_dir = ensure_profile_structure(program_path, &current_id);
+                backup_game_files_to_profile(&game_path, &current_dir, &cur_profile);
+            }
+        }
         let target_dir = ensure_profile_structure(program_path, &target_profile.id);
         let force_palschema = data.settings.force_load_order.unwrap_or(false) && target_profile.force_load_order_palschema
             .or(data.settings.force_load_order_palschema)
             .unwrap_or(false);
         restore_profile_files_to_game(&game_path, &target_dir, target_profile, program_path, force_palschema);
+        // Clear full-backup staging folders on target profile once restored so future same-mode switches use delta
+        for sub in &["paks", "logicmods", "ue4ss_mods", "palschema"] {
+            let sub_dir = target_dir.join(sub);
+            if sub_dir.exists() {
+                let _ = fs::remove_dir_all(&sub_dir);
+            }
+        }
+        data.current_profile_id = target_profile.id.clone();
     } else {
         // Delta path: Zero I/O on delta.shared_mod_ids
         crate::logger::log(&format!(
@@ -181,6 +204,27 @@ pub fn apply_profile_delta(
         let total_steps = delta.to_disable_ids.len() + delta.to_enable_ids.len() + 1;
         let mut current_step = 0;
 
+        // Preserve outgoing profile's enabled_mod_ids and reconcile physically active mods
+        // that may not have been registered in profile.enabled_mod_ids yet.
+        let outgoing_enabled_snapshot = data
+            .profiles
+            .iter()
+            .find(|p| p.id == current_id)
+            .map(|p| {
+                let mut saved = p.enabled_mod_ids.clone();
+                for active_id in delta.shared_mod_ids.iter().chain(delta.to_disable_ids.iter()) {
+                    if let Some(m) = data.mods.iter().find(|m| m.id == *active_id) {
+                        if m.nexus_author.as_deref() == Some("UE4SS Native Mod") {
+                            continue;
+                        }
+                        if !saved.iter().any(|entry| mod_matches_profile_entry(m, entry)) {
+                            saved.push(m.id.clone());
+                        }
+                    }
+                }
+                saved
+            });
+
         // Disabling outgoing mods
         for mod_id in &delta.to_disable_ids {
             current_step += 1;
@@ -192,6 +236,35 @@ pub fn apply_profile_delta(
                 crate::logger::log(&format!("apply_profile_delta: Warning disabling mod '{}': {}", mod_id, e));
             }
         }
+
+        if let Some(saved_enabled) = outgoing_enabled_snapshot {
+            if let Some(out_prof) = data.profiles.iter_mut().find(|p| p.id == current_id) {
+                for id in &saved_enabled {
+                    if !out_prof
+                        .installed_mod_ids
+                        .iter()
+                        .any(|inst| inst.eq_ignore_ascii_case(id))
+                    {
+                        out_prof.installed_mod_ids.push(id.clone());
+                    }
+                }
+                out_prof.enabled_mod_ids = saved_enabled;
+                if !program_path.is_empty() {
+                    let out_dir = ensure_profile_structure(program_path, &current_id);
+                    if let Ok(json) = serde_json::to_string_pretty(out_prof) {
+                        let _ = fs::write(out_dir.join("profile.json"), json);
+                    }
+                }
+                crate::logger::log(&format!(
+                    "[Delta] Preserved {} enabled mod(s) for outgoing profile '{}'",
+                    out_prof.enabled_mod_ids.len(),
+                    current_id
+                ));
+            }
+        }
+
+        // Switch active profile ID before enabling incoming mods so enable_mod_internal reads target disabled_mods/
+        data.current_profile_id = target_profile.id.clone();
 
         // Enabling incoming mods
         for mod_id in &delta.to_enable_ids {

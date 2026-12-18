@@ -266,7 +266,13 @@ pub fn update_mod(
     existing.name = new_mod_info.name;
     existing.mod_type = new_mod_info.mod_type;
     existing.version = new_mod_info.version;
-    existing.source_zip = new_mod_info.source_zip;
+    existing.source_zip = if !new_mod_info.source_zip.is_empty() {
+        new_mod_info.source_zip
+    } else if !zip_filename.is_empty() {
+        zip_filename.to_string()
+    } else {
+        existing.source_zip.clone()
+    };
     if !(existing.config_type.as_deref() == Some("manual") && existing.config_path.is_some()) {
         existing.config_path = new_mod_info.config_path;
         existing.config_paths = new_mod_info.config_paths;
@@ -500,6 +506,13 @@ pub fn update_mod(
             existing.extra_files = moved_extras;
             existing.enabled = false;
         }
+    }
+
+    if let Err(e) = crate::profiles::save_pmm_meta(existing) {
+        crate::logger::log(&format!(
+            "[update_mod] Warning: failed to persist .pmm.json sidecar for '{}': {}",
+            existing.name, e
+        ));
     }
 
     Ok(())

@@ -162,20 +162,45 @@ pub fn execute_manifest(
         }
     }
 
-    // 3. For PalSchema mods: move the extracted folder from PalSchema/mods/ → PalSchema/Storage/
-    //    and create an NTFS Junction back in PalSchema/mods/ (with numeric prefix if FLO is active)
+    // 3. For PalSchema mods: resolve actual extracted folder name(s) from component_paths
+    //    so tri-hybrid mods whose PalSchema subfolder differs from manifest.folder_name are handled accurately
+    let mut palschema_mod_folders: Vec<String> = Vec::new();
     if manifest.has_palschema {
         let ue4ss_mods_dir = crate::dependency_checker::get_ue4ss_mods_dir(game_path);
         let palschema_mods_dir = ue4ss_mods_dir.join("PalSchema").join("mods");
-        let extracted_mod_dir = palschema_mods_dir.join(&manifest.folder_name);
+
+        for comp in &component_paths {
+            let p = Path::new(comp);
+            if p.starts_with(&palschema_mods_dir) {
+                if let Ok(rel) = p.strip_prefix(&palschema_mods_dir) {
+                    if let Some(first_seg) = rel.iter().next() {
+                        let name = first_seg.to_string_lossy().to_string();
+                        if !name.is_empty() && !palschema_mod_folders.iter().any(|f| f.eq_ignore_ascii_case(&name)) {
+                            palschema_mod_folders.push(name);
+                        }
+                    }
+                }
+            }
+        }
+        if palschema_mod_folders.is_empty() {
+            palschema_mod_folders.push(manifest.folder_name.clone());
+        }
 
         let is_native_ps = crate::palschema::is_palschema_native_flo(std::path::Path::new(game_path));
-        if is_native_ps {
-            // PalSchema 0.7.0+ native mode: keep in mods/ directory, zero junctions, zero Storage
-            if extracted_mod_dir.exists() {
+        let mut primary_ps_assigned = false;
+
+        for ps_folder in &palschema_mod_folders {
+            let extracted_mod_dir = palschema_mods_dir.join(ps_folder);
+            if !extracted_mod_dir.exists() {
+                continue;
+            }
+
+            if is_native_ps {
+                // PalSchema 0.7.0+ native mode: keep in mods/ directory, zero junctions, zero Storage
                 let normal_str = normalize_path_separator(&extracted_mod_dir.to_string_lossy());
-                if !manifest.has_ue4ss {
+                if !manifest.has_ue4ss && !primary_ps_assigned {
                     primary_path = normal_str.clone();
+                    primary_ps_assigned = true;
                 }
                 if !component_paths.contains(&normal_str) {
                     component_paths.push(normal_str);
@@ -185,17 +210,15 @@ pub fn execute_manifest(
                 if let Some(mut existing_order) = crate::palschema::read_load_order(std::path::Path::new(game_path)) {
                     let schema_mod_id = crate::palschema::PalSchemaMetadata::read_from_dir(&extracted_mod_dir)
                         .map(|m| m.mod_id)
-                        .unwrap_or_else(|| manifest.folder_name.to_lowercase());
+                        .unwrap_or_else(|| ps_folder.to_lowercase());
                     if !existing_order.contains(&schema_mod_id) {
                         existing_order.push(schema_mod_id);
                         let _ = crate::palschema::write_load_order(std::path::Path::new(game_path), &existing_order);
                     }
                 }
-            }
-        } else if force_load_order_palschema {
-            let palschema_storage_dir = ue4ss_mods_dir.join("PalSchema").join("Storage");
-            if extracted_mod_dir.exists() {
-                let storage_dest = palschema_storage_dir.join(&manifest.folder_name);
+            } else if force_load_order_palschema {
+                let palschema_storage_dir = ue4ss_mods_dir.join("PalSchema").join("Storage");
+                let storage_dest = palschema_storage_dir.join(ps_folder);
                 let _ = fs::create_dir_all(&palschema_storage_dir);
 
                 // Move extracted dir → Storage
@@ -215,28 +238,29 @@ pub fn execute_manifest(
                             + 1
                     })
                     .unwrap_or(1);
-                let link_name = format!("{:03}_{}", next_order, &manifest.folder_name);
+                let link_name = format!("{:03}_{}", next_order, ps_folder);
                 let link_path = palschema_mods_dir.join(&link_name);
                 if let Err(e) = crate::profiles::create_junction_or_symlink(&storage_dest, &link_path) {
                     crate::logger::log(&format!("PalSchema junction creation failed: {}", e));
                 }
 
                 let junction_str = normalize_path_separator(&link_path.to_string_lossy());
-                if !manifest.has_ue4ss {
+                if !manifest.has_ue4ss && !primary_ps_assigned {
                     primary_path = junction_str.clone();
+                    primary_ps_assigned = true;
                 }
-                if let Some(pos) = component_paths.iter().position(|p| p == &palschema_component || p == &extracted_mod_dir.to_string_lossy()) {
+                let extracted_norm = normalize_path_separator(&extracted_mod_dir.to_string_lossy());
+                if let Some(pos) = component_paths.iter().position(|p| p == &extracted_norm || p == &palschema_component || p == &extracted_mod_dir.to_string_lossy()) {
                     component_paths[pos] = junction_str;
                 } else if !component_paths.contains(&junction_str) {
                     component_paths.push(junction_str);
                 }
-            }
-        } else {
-            // Normal installation without symlinks / Storage
-            if extracted_mod_dir.exists() {
+            } else {
+                // Normal installation without symlinks / Storage
                 let normal_str = normalize_path_separator(&extracted_mod_dir.to_string_lossy());
-                if !manifest.has_ue4ss {
+                if !manifest.has_ue4ss && !primary_ps_assigned {
                     primary_path = normal_str.clone();
+                    primary_ps_assigned = true;
                 }
                 if !component_paths.contains(&normal_str) {
                     component_paths.push(normal_str);
@@ -308,10 +332,11 @@ pub fn execute_manifest(
         fomod_choices: manifest.fomod_choices.clone(),
         palschema_mod_id: if manifest.has_palschema {
             let ue4ss_mods_dir = crate::dependency_checker::get_ue4ss_mods_dir(game_path);
-            let extracted_mod_dir = ue4ss_mods_dir.join("PalSchema").join("mods").join(&manifest.folder_name);
+            let ps_folder = palschema_mod_folders.first().map(|s| s.as_str()).unwrap_or(&manifest.folder_name);
+            let extracted_mod_dir = ue4ss_mods_dir.join("PalSchema").join("mods").join(ps_folder);
             crate::palschema::PalSchemaMetadata::read_from_dir(&extracted_mod_dir)
                 .map(|m| m.mod_id)
-                .or_else(|| Some(manifest.folder_name.to_lowercase()))
+                .or_else(|| Some(ps_folder.to_lowercase()))
         } else {
             None
         },

@@ -474,6 +474,16 @@ fn test_workshop_tri_mod_with_ue4ss_pak_and_palschema() {
     assert_eq!(lua_route.route_type, RouteType::Ue4ss);
     assert!(lua_route.dest_path.contains("Palvolve"));
 
+    let dll_route = resolved.routes.iter().find(|r| r.zip_path.contains("main.dll"))
+        .expect("main.dll route must exist");
+    assert_eq!(dll_route.route_type, RouteType::Ue4ss);
+    let dll_dest_norm = dll_route.dest_path.replace('\\', "/");
+    assert!(
+        dll_dest_norm.ends_with("Mods/Palvolve/dlls/main.dll"),
+        "Expected Mods/Palvolve/dlls/main.dll, got {}",
+        dll_dest_norm
+    );
+
     // 2. Verify companion LogicMods .pak route exists
     let pak_route = resolved.routes.iter().find(|r| r.zip_path.ends_with("Palvolve.pak"))
         .expect("Palvolve.pak route must exist");
@@ -512,5 +522,62 @@ fn test_workshop_tri_mod_with_ue4ss_pak_and_palschema() {
     assert_eq!(manifest.nexus_mod_id, Some(3976), "Must extract Nexus ID 3976");
 }
 
+#[test]
+fn test_workshop_rule_preserves_dlls_subfolder() {
+    use palmodmanager_lib::models::RouteType;
 
+    let env = TestEnv::new_steam_win64();
+    let archive_files = vec![
+        "Info.json".to_string(),
+        "dlls/main.dll".to_string(),
+    ];
 
+    // a) InstallRule with Type: "UE4SS", Targets: ["dlls"] and Targets: ["dlls/main.dll"]
+    for target in ["dlls", "dlls/main.dll"] {
+        let info_val = json!({
+            "ModName": "Palvolve",
+            "PackageName": "Palvolve",
+            "Version": "2.1.3",
+            "InstallRule": [
+                {
+                    "Type": "UE4SS",
+                    "Targets": [target]
+                }
+            ]
+        });
+
+        let resolved = try_resolve_workshop_routing(&info_val, &archive_files, &env.game_root)
+            .expect("Should resolve UE4SS dlls routing");
+
+        let dll_route = resolved.routes.iter().find(|r| r.zip_path == "dlls/main.dll")
+            .expect("main.dll route must exist");
+        assert_eq!(dll_route.route_type, RouteType::Ue4ss);
+        let dest_norm = dll_route.dest_path.replace('\\', "/");
+        assert!(dest_norm.ends_with("Mods/Palvolve/dlls/main.dll"), "Target '{}' expected Mods/Palvolve/dlls/main.dll, got {}", target, dest_norm);
+        assert!(!dest_norm.ends_with("Mods/Palvolve/main.dll"), "Target '{}' must not flatten main.dll", target);
+        assert!(!dest_norm.contains("dlls/dlls/"), "Target '{}' must not duplicate dlls/ prefix: {}", target, dest_norm);
+    }
+
+    // b) InstallRule with Type: "Lua", Targets: ["dlls"]
+    let lua_rule_info = json!({
+        "ModName": "Palvolve",
+        "PackageName": "Palvolve",
+        "Version": "2.1.3",
+        "InstallRule": [
+            {
+                "Type": "Lua",
+                "Targets": ["dlls"]
+            }
+        ]
+    });
+
+    let resolved_lua = try_resolve_workshop_routing(&lua_rule_info, &archive_files, &env.game_root)
+        .expect("Should resolve Lua rule with dlls target");
+    let lua_dll_route = resolved_lua.routes.iter().find(|r| r.zip_path == "dlls/main.dll")
+        .expect("main.dll route must exist for Lua rule");
+    assert_eq!(lua_dll_route.route_type, RouteType::Ue4ss);
+    let lua_dest_norm = lua_dll_route.dest_path.replace('\\', "/");
+    assert!(lua_dest_norm.ends_with("Mods/Palvolve/dlls/main.dll"), "Lua rule expected Mods/Palvolve/dlls/main.dll, got {}", lua_dest_norm);
+    assert!(!lua_dest_norm.ends_with("Mods/Palvolve/main.dll"));
+    assert!(!lua_dest_norm.contains("dlls/dlls/"));
+}

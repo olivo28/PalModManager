@@ -537,6 +537,9 @@
     "col_asset_actions": "アクション",
     "btn_open_modal": "ウィンドウで開く",
     "btn_inspect_asset": "検査",
+    "docx_readonly_badge": "読み取り専用ドキュメント",
+    "docx_open_external": "既定のアプリで開く",
+    "search_files_placeholder": "ファイルを検索...",
     "filter_all": "すべて",
     "filter_blueprints": "ブループリント",
     "filter_textures": "テクスチャ",
@@ -1694,6 +1697,7 @@
     "backup_restored": "バックアップを正常に復元しました！",
     "export_success": "{path} に正常に出力しました",
     "export_failed": "出力に失敗しました: {error}",
+    "saved": "変更を保存しました",
     "profile_created": "プロファイル「{name}」を作成しました",
     "profile_switched": "プロファイル「{name}」に切り替えました",
     "profile_switching": "プロファイル「{name}」に切り替えてファイルを同期中...",
@@ -1795,6 +1799,7 @@
     "nxm_login_required": "NXMリンク経由でMODを自動ダウンロードするには、Nexus Modsアカウントにログインしてください。",
     "nxm_downloading": "Nexus Mods から MOD をダウンロード中...",
     "nxm_download_success": "Nexus Mods から MOD が正常にダウンロードおよびインストールされました！",
+    "nxm_download_cancelled": "MODのインストールがキャンセルされました。",
     "nxm_download_failed": "Nexus Mods からの MOD ダウンロードに失敗しました: {error}"
   },
   "nxm_queue": {
@@ -2026,6 +2031,7 @@
     "badge_all_required": "全て必須",
     "badge_optional": "自由",
     "sidebar_status_title": "ステータス",
+    "sidebar_steps_title": "インストール手順",
     "sidebar_selected_title": "選択構成",
     "status_ready": "準備完了",
     "status_pending": "保留中",

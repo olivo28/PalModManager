@@ -1,5 +1,10 @@
+use std::path::Path;
+use crate::helpers::{TestEnv, ZipBuilder};
 use palmodmanager_lib::models::{AppData, DependencyMode, ModInfo, ModType, Profile};
 use palmodmanager_lib::profiles::lifecycle::delta::compute_profile_delta;
+use palmodmanager_lib::profiles::{
+    create_profile, ensure_default_profile, switch_profile,
+};
 use palmodmanager_lib::commands::dependency::vault::sanitize_vault_filename;
 
 fn create_dummy_mod(id: &str, name: &str, enabled: bool) -> ModInfo {
@@ -127,4 +132,112 @@ fn test_sanitize_vault_filename_blocks_traversal() {
     assert!(sanitize_vault_filename("..").is_err());
     assert!(sanitize_vault_filename("/etc/passwd").is_err());
     assert!(sanitize_vault_filename("C:\\Windows\\System32\\cmd.exe").is_err());
+}
+
+#[test]
+fn test_switch_profile_default_standard_to_empty_none_and_back_preserves_mods() {
+    let env = TestEnv::new_steam_win64();
+    let pak_mod = env
+        .install_builder(
+            &ZipBuilder::new("TestPakMod-1.0-1001-1-0-1700000000.zip")
+                .add_file("Pal/Content/Paks/~mods/TestPakMod_P.pak", b"PAK_DATA"),
+        )
+        .expect("PAK mod install");
+    let ue4ss_mod = env
+        .install_builder(
+            &ZipBuilder::new("TestUe4ssMod-1.0-1002-1-0-1700000000.zip")
+                .add_text_file("Pal/Binaries/Win64/ue4ss/Mods/TestUe4ssMod/Scripts/main.lua", "print('hi')")
+                .add_text_file("Pal/Binaries/Win64/ue4ss/Mods/TestUe4ssMod/enabled.txt", ""),
+        )
+        .expect("UE4SS mod install");
+
+    let prog = env.program_data.to_string_lossy().to_string();
+    let mut app_data = AppData::default();
+    app_data.settings.game_path = env.game_root.to_string_lossy().to_string();
+    app_data.settings.program_path = prog.clone();
+    app_data.mods = vec![pak_mod.clone(), ue4ss_mod.clone()];
+    ensure_default_profile(&mut app_data);
+
+    if let Some(def) = app_data.profiles.iter_mut().find(|p| p.id == "default") {
+        def.dependency_mode = DependencyMode::Standard;
+        def.ue4ss_enabled = true;
+    }
+
+    let empty_prof = create_profile(&mut app_data, "Empty".to_string()).expect("create Empty");
+    assert_eq!(empty_prof.dependency_mode, DependencyMode::None);
+
+    // Switch Default (Standard) -> Empty (None)
+    switch_profile(&mut app_data, &prog, &empty_prof).expect("switch to Empty");
+    assert!(!Path::new(&pak_mod.game_path).exists(), "PAK must be cleared in Empty");
+    assert!(!Path::new(&ue4ss_mod.game_path).exists(), "UE4SS mod must be cleared in Empty");
+
+    // Simulate profile_commands disk scan while in Empty (returns empty)
+    app_data.mods = env.scan_mods();
+
+    let default_prof = app_data
+        .profiles
+        .iter()
+        .find(|p| p.id == "default")
+        .cloned()
+        .expect("default profile");
+
+    // Switch back Empty (None) -> Default (Standard)
+    switch_profile(&mut app_data, &prog, &default_prof).expect("switch back to Default");
+    assert!(Path::new(&pak_mod.game_path).exists(), "PAK must be restored on return to Default");
+    assert!(Path::new(&ue4ss_mod.game_path).exists(), "UE4SS mod must be restored on return to Default");
+}
+
+#[test]
+fn test_switch_profile_same_mode_roundtrip_preserves_outgoing_enabled_and_restores_from_disabled() {
+    let env = TestEnv::new_steam_win64();
+    let pak_mod = env
+        .install_builder(
+            &ZipBuilder::new("DeltaRoundtrip-1.0-2001-1-0-1700000000.zip")
+                .add_file("Pal/Content/Paks/~mods/DeltaRoundtrip_P.pak", b"PAK_DATA"),
+        )
+        .expect("PAK mod install");
+
+    let prog = env.program_data.to_string_lossy().to_string();
+    let mut app_data = AppData::default();
+    app_data.settings.game_path = env.game_root.to_string_lossy().to_string();
+    app_data.settings.program_path = prog.clone();
+    app_data.mods = vec![pak_mod.clone()];
+    ensure_default_profile(&mut app_data);
+
+    if let Some(def) = app_data.profiles.iter_mut().find(|p| p.id == "default") {
+        def.dependency_mode = DependencyMode::Standard;
+        def.ue4ss_enabled = true;
+    }
+
+    let mut empty_std = create_profile(&mut app_data, "EmptyStd".to_string()).expect("create EmptyStd");
+    empty_std.dependency_mode = DependencyMode::Standard;
+    empty_std.ue4ss_enabled = true;
+    if let Some(p) = app_data.profiles.iter_mut().find(|p| p.id == empty_std.id) {
+        p.dependency_mode = DependencyMode::Standard;
+        p.ue4ss_enabled = true;
+    }
+
+    // Switch Default -> EmptyStd (differential path)
+    switch_profile(&mut app_data, &prog, &empty_std).expect("switch to EmptyStd");
+    assert!(!Path::new(&pak_mod.game_path).exists(), "PAK must be parked when switching to EmptyStd");
+
+    let def_after_leave = app_data.profiles.iter().find(|p| p.id == "default").unwrap();
+    assert!(
+        !def_after_leave.enabled_mod_ids.is_empty(),
+        "Outgoing profile enabled_mod_ids must NOT be wiped by delta switch"
+    );
+
+    // Simulate profile_commands scan in EmptyStd (data.mods loses Default's mods)
+    app_data.mods.clear();
+
+    let default_prof = def_after_leave.clone();
+    switch_profile(&mut app_data, &prog, &default_prof).expect("switch back to Default");
+
+    assert!(
+        Path::new(&pak_mod.game_path).exists(),
+        "PAK must be physically restored from Default's disabled_mods"
+    );
+    let restored = app_data.mods.iter().find(|m| m.name == pak_mod.name).expect("restored mod in state");
+    assert!(restored.enabled, "Restored mod must be enabled");
+    assert!(!restored.game_path.is_empty(), "Restored mod must have non-empty game_path");
 }

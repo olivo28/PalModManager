@@ -40,6 +40,25 @@ pub struct WorkshopResolvedRouting {
     pub routes: Vec<FileRoute>,
 }
 
+fn preserve_ue4ss_subdir(sub_path: &str, clean_target_lower: &str, file_lower: &str) -> PathBuf {
+    let sub_lower = sub_path.to_lowercase();
+    if clean_target_lower.starts_with("scripts") || file_lower.starts_with("scripts") {
+        if sub_lower.starts_with("scripts/") || sub_lower == "scripts" {
+            PathBuf::from(sub_path)
+        } else {
+            PathBuf::from("Scripts").join(sub_path)
+        }
+    } else if clean_target_lower.starts_with("dlls") || file_lower.starts_with("dlls") {
+        if sub_lower.starts_with("dlls/") || sub_lower == "dlls" {
+            PathBuf::from(sub_path)
+        } else {
+            PathBuf::from("dlls").join(sub_path)
+        }
+    } else {
+        PathBuf::from(sub_path)
+    }
+}
+
 pub fn try_resolve_workshop_routing(
     info_json_val: &serde_json::Value,
     archive_files: &[String],
@@ -159,12 +178,7 @@ pub fn try_resolve_workshop_routing(
                 "lua" => {
                     has_lua = true;
                     has_ue4ss = true;
-                    // Destination: ue4ss/Mods/<package_name>/<sub_path>
-                    let dest_rel = if clean_target_lower.starts_with("scripts") || file_lower.starts_with("scripts") {
-                        PathBuf::from("Scripts").join(sub_path)
-                    } else {
-                        PathBuf::from(sub_path)
-                    };
+                    let dest_rel = preserve_ue4ss_subdir(sub_path, &clean_target_lower, &file_lower);
                     let dest_full = std_ue4ss.join("Mods").join(package_name).join(dest_rel);
                     routes.push(FileRoute {
                         zip_path: file.clone(),
@@ -201,7 +215,8 @@ pub fn try_resolve_workshop_routing(
                     let dest_full = if clean_target_lower.contains("ue4ss/mods") {
                         std_ue4ss.join("Mods").join(sub_path)
                     } else {
-                        std_ue4ss.join("Mods").join(package_name).join(sub_path)
+                        let dest_rel = preserve_ue4ss_subdir(sub_path, &clean_target_lower, &file_lower);
+                        std_ue4ss.join("Mods").join(package_name).join(dest_rel)
                     };
                     routes.push(FileRoute {
                         zip_path: file.clone(),
@@ -328,7 +343,14 @@ pub fn try_resolve_workshop_routing(
             handled_files.insert(file.clone());
         } else if file_lower.ends_with(".lua") || file_lower.ends_with(".dll") {
             has_ue4ss = true;
-            let dest_full = std_ue4ss.join("Mods").join(package_name).join(file_clean);
+            let rel_sub = if let Some(idx) = file_lower.find("dlls/") {
+                &file_clean[idx..]
+            } else if let Some(idx) = file_lower.find("scripts/") {
+                &file_clean[idx..]
+            } else {
+                file_clean
+            };
+            let dest_full = std_ue4ss.join("Mods").join(package_name).join(rel_sub);
             routes.push(FileRoute {
                 zip_path: file.clone(),
                 dest_path: dest_full.to_string_lossy().to_string(),

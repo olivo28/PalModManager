@@ -111,8 +111,32 @@ pub fn deduce_fomod_choices_from_disk(
         }
     }
 
+    // Count group name occurrences across all steps so duplicate names get step-scoped keys
+    let mut group_name_counts: HashMap<String, usize> = HashMap::new();
     for step in &config.install_steps {
         for group in &step.groups {
+            *group_name_counts.entry(group.name.clone()).or_insert(0) += 1;
+        }
+    }
+
+    let mut used_keys: std::collections::HashSet<String> = std::collections::HashSet::new();
+    for step in &config.install_steps {
+        for group in &step.groups {
+            let is_duplicate = group_name_counts.get(&group.name).copied().unwrap_or(0) > 1;
+            let choice_key = if is_duplicate {
+                let base_key = format!("{}::{}", step.name, group.name);
+                let mut key = base_key.clone();
+                let mut suffix = 2usize;
+                while used_keys.contains(&key) {
+                    key = format!("{}#{}", base_key, suffix);
+                    suffix += 1;
+                }
+                used_keys.insert(key.clone());
+                key
+            } else {
+                group.name.clone()
+            };
+
             let mut plugin_scores: Vec<(&FomodPlugin, u32)> = Vec::new();
 
             for plugin in &group.plugins {
@@ -215,10 +239,10 @@ pub fn deduce_fomod_choices_from_disk(
             if is_single {
                 plugin_scores.sort_by(|a, b| b.1.cmp(&a.1));
                 let best = plugin_scores[0].0;
-                deduced_choices.insert(group.name.clone(), vec![best.name.clone()]);
+                deduced_choices.insert(choice_key, vec![best.name.clone()]);
             } else {
                 let chosen_names: Vec<String> = plugin_scores.iter().map(|(p, _)| p.name.clone()).collect();
-                deduced_choices.insert(group.name.clone(), chosen_names);
+                deduced_choices.insert(choice_key, chosen_names);
             }
         }
     }

@@ -43,7 +43,7 @@ export function renderEditorModTree(): void {
     if (mods.length === 0) return '';
     const items = mods.map(m => `
       <div class="editor-mod-item${m.id === currentModId ? ' active' : ''}" data-mod-id="${m.id}" title="${escapeHtml(m.name)}">
-        <span class="editor-mod-item-icon">${getIconSvg('fileText', 'pmm-icon-xs')}</span>
+        <span class="editor-mod-item-icon">${getIconSvg('folder', 'pmm-icon-xs')}</span>
         <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(m.name)}</span>
       </div>
     `).join('');
@@ -93,6 +93,9 @@ export async function switchEditorMod(modId: string, targetFile?: string, lineNu
 
   if (currentModId && state.editorSelectedFile && currentModId !== modId) {
     _lastFilePerMod[currentModId] = state.editorSelectedFile;
+  }
+  if (currentModId !== modId) {
+    _fileSearchQuery = '';
   }
 
   const proceed = await confirmDiscardOrSave();
@@ -324,6 +327,7 @@ function buildFileTree(files: string[]): FileTreeNode {
 }
 
 const _collapsedFolders: Set<string> = new Set();
+let _fileSearchQuery = '';
 
 function getFileIcon(ext: string): string {
   const lower = ext.toLowerCase();
@@ -332,7 +336,9 @@ function getFileIcon(ext: string): string {
   if (lower === 'pak') return 'PAK';
   if (lower === 'json' || lower === 'jsonc') return '{ }';
   if (lower === 'lua') return 'LUA';
-  if (lower === 'txt' || lower === 'md') return 'TXT';
+  if (['txt', 'md', 'docx', 'doc', 'rtf', 'pdf'].includes(lower)) {
+    return `<span style="display:inline-flex;align-items:center;color:var(--text-secondary);">${getIconSvg('fileText', 'pmm-icon-xs')}</span>`;
+  }
   if (lower === 'cfg' || lower === 'ini' || lower === 'conf') return 'CFG';
   if (lower === 'toml') return 'TOML';
   if (lower === 'yaml' || lower === 'yml') return 'YML';
@@ -340,10 +346,10 @@ function getFileIcon(ext: string): string {
   if (lower === 'xml' || lower === 'html') return 'XML';
   if (lower.startsWith('bak')) return 'BAK';
   if (lower === 'log') return 'LOG';
-  return '--';
+  return `<span style="display:inline-flex;align-items:center;opacity:0.6;">${getIconSvg('fileText', 'pmm-icon-xs')}</span>`;
 }
 
-function renderNodeHTML(node: FileTreeNode): string {
+function renderNodeHTML(node: FileTreeNode, forceExpand = false): string {
   const childrenArray = Array.from(node.children.values()).sort((a, b) => {
     if (a.isFolder !== b.isFolder) return a.isFolder ? -1 : 1;
     return a.name.localeCompare(b.name);
@@ -354,7 +360,7 @@ function renderNodeHTML(node: FileTreeNode): string {
 
   return childrenArray.map(child => {
     if (child.isFolder) {
-      const isCollapsed = _collapsedFolders.has(child.path);
+      const isCollapsed = !forceExpand && _collapsedFolders.has(child.path);
       return `
       <div class="editor-tree-folder${isCollapsed ? ' collapsed' : ''}" data-folder-path="${escapeHtml(child.path)}">
         <div class="editor-tree-folder-header">
@@ -363,7 +369,7 @@ function renderNodeHTML(node: FileTreeNode): string {
           <span class="editor-folder-name">${escapeHtml(child.name)}</span>
         </div>
         <div class="editor-tree-folder-children">
-          ${renderNodeHTML(child)}
+          ${renderNodeHTML(child, forceExpand)}
         </div>
       </div>`;
     } else {
@@ -409,8 +415,6 @@ function renderNodeHTML(node: FileTreeNode): string {
 
 export function renderFileTree(files: string[]): void {
   const tree = editorDom.el('editor-file-tree');
-  const rootNode = buildFileTree(files);
-
   const state = getState();
   const currentMod = state.allMods.find(m => m.id === state.editorModId);
   const modName = currentMod ? currentMod.name : '';
@@ -419,19 +423,52 @@ export function renderFileTree(files: string[]): void {
     <div class="editor-file-tree-header">
       <div class="editor-file-tree-title-row">
         <span class="editor-file-tree-mod-name" title="${escapeHtml(modName)}">${escapeHtml(modName)}</span>
-        <div class="editor-file-tree-actions">
-          <button id="editor-new-file-btn" class="editor-tree-icon-btn" title="${escapeHtml(t('editor.btn_new_file') || 'New File')}" style="display:inline-flex;align-items:center;gap:2px;">${getIconSvg('fileText', 'pmm-icon-xs')}<span style="font-size:10px;font-weight:700;">+</span></button>
-          <button id="editor-new-folder-btn" class="editor-tree-icon-btn" title="${escapeHtml(t('editor.btn_new_folder') || 'New Folder')}" style="display:inline-flex;align-items:center;gap:2px;">${getIconSvg('folder', 'pmm-icon-xs')}<span style="font-size:10px;font-weight:700;">+</span></button>
-        </div>
+      </div>
+      <div class="editor-file-search-wrap">
+        <span class="editor-file-search-icon">${getIconSvg('search', 'pmm-icon-xs')}</span>
+        <input id="editor-file-search" type="search" class="editor-file-search-input" value="${escapeHtml(_fileSearchQuery)}" placeholder="${escapeHtml(t('editor.search_files_placeholder') || 'Filter files...')}" autocomplete="off" spellcheck="false" />
       </div>
     </div>
   `;
 
-  if (rootNode.children.size === 0) {
-    tree.innerHTML = headerHtml + `<div class="editor-file-empty">${escapeHtml(t('editor.no_editable_files') || 'No editable files found')}</div>`;
-  } else {
-    tree.innerHTML = headerHtml + `<div class="editor-file-tree-content">${renderNodeHTML(rootNode)}</div>`;
+  tree.innerHTML = headerHtml + `<div id="editor-file-tree-content" class="editor-file-tree-content"></div>`;
+
+  const renderContent = () => {
+    const contentEl = tree.querySelector('#editor-file-tree-content') as HTMLElement | null;
+    if (!contentEl) return;
+    const q = _fileSearchQuery.trim().toLowerCase();
+    const filteredFiles = q ? files.filter(f => f.toLowerCase().includes(q)) : files;
+    const rootNode = buildFileTree(filteredFiles);
+
+    if (rootNode.children.size === 0) {
+      contentEl.innerHTML = `<div class="editor-file-empty">${escapeHtml(t('editor.no_editable_files') || 'No editable files found')}</div>`;
+      return;
+    }
+
+    contentEl.innerHTML = renderNodeHTML(rootNode, q.length > 0);
+    attachFileTreeContentListeners(contentEl);
+  };
+
+  const searchInput = tree.querySelector('#editor-file-search') as HTMLInputElement | null;
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      _fileSearchQuery = searchInput.value;
+      renderContent();
+    });
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && searchInput.value) {
+        e.stopPropagation();
+        searchInput.value = '';
+        _fileSearchQuery = '';
+        renderContent();
+      }
+    });
   }
+
+  renderContent();
+}
+
+function attachFileTreeContentListeners(tree: HTMLElement): void {
 
   tree.querySelectorAll('.editor-tree-folder-header').forEach(header => {
     header.addEventListener('click', (e) => {
@@ -532,58 +569,6 @@ export function renderFileTree(files: string[]): void {
       await loadFileContent(path);
     });
   });
-
-  // New File action
-  const newFileBtn = editorDom.elMaybe('editor-new-file-btn');
-  if (newFileBtn) {
-    newFileBtn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      const currentModId = getState().editorModId;
-      if (!currentModId) return;
-      const { showPrompt } = await import('../confirm');
-      const promptMsg = t('editor.prompt_new_file') || 'Enter relative path for new file (e.g. scripts/subsystem.lua):';
-      const relPath = await showPrompt(promptMsg);
-      if (!relPath || !relPath.trim()) return;
-
-      try {
-        const { createModFile } = await import('../../api');
-        const { showToast } = await import('../toast');
-        const createdPath = await createModFile(currentModId, relPath.trim());
-        showToast(`File created: ${createdPath}`, 'success');
-        await refreshEditorFileTree(currentModId);
-        await revealAndSelectFile(createdPath);
-      } catch (err: any) {
-        const { showToast } = await import('../toast');
-        showToast(String(err), 'error');
-      }
-    });
-  }
-
-  // New Folder action
-  const newFolderBtn = editorDom.elMaybe('editor-new-folder-btn');
-  if (newFolderBtn) {
-    newFolderBtn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      const currentModId = getState().editorModId;
-      if (!currentModId) return;
-      const { showPrompt } = await import('../confirm');
-      const promptMsg = t('editor.prompt_new_folder') || 'Enter relative path for new folder (e.g. scripts/spawners):';
-      const relPath = await showPrompt(promptMsg);
-      if (!relPath || !relPath.trim()) return;
-
-      try {
-        const { createEditorFolder } = await import('../../api');
-        const { showToast } = await import('../toast');
-        const createdPath = await createEditorFolder(currentModId, relPath.trim());
-        showToast(`Folder created: ${createdPath}`, 'success');
-        await refreshEditorFileTree(currentModId);
-      } catch (err: any) {
-        const { showToast } = await import('../toast');
-        showToast(String(err), 'error');
-      }
-    });
-  }
-
 }
 
 export function populateEditorModSelect(): void {

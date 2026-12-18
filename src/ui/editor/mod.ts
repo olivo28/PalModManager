@@ -6,6 +6,7 @@ export { hasUnsavedChanges, confirmDiscardOrSave } from './unsaved';
 export { setupEditorKeybindings, handleEditorModChange, switchTab, openFileAtLine, jumpToLineInEditor } from './keybindings';
 export { setupEditorFsWatcher } from './watcher';
 export { openEditorDiffModal, hideDiffModal } from './diffModal';
+export { initEditorPanelResizers } from './resizers';
 export * from './monaco/mod';
 
 // Originally openConfigEditor was defined in editorView.ts:

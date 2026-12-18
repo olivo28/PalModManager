@@ -23,3 +23,4 @@ pub mod resource_models;
 pub mod pak_tweaker;
 pub mod fomod;
 pub mod changelog_commands;
+pub mod docx_reader;

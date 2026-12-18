@@ -1,4 +1,4 @@
-import type { FomodConfig, FomodFileEntry, FomodPattern, FomodStep, FomodVisibility } from './types';
+import type { FomodConfig, FomodFileEntry, FomodGroup, FomodPattern, FomodStep, FomodVisibility } from './types';
 
 /**
  * Checks if a visibility/condition rule is satisfied by current flags.
@@ -34,7 +34,8 @@ export function isStepVisible(step: FomodStep, flags: Map<string, string>): bool
  */
 export function computeActiveFlags(
   config: FomodConfig,
-  selections: Map<string, Set<string>>
+  selections: Map<string, Set<string>>,
+  resolveGroupKey?: (group: FomodGroup) => string
 ): Map<string, string> {
   const flags = new Map<string, string>();
 
@@ -44,7 +45,8 @@ export function computeActiveFlags(
     }
 
     for (const group of step.groups) {
-      const selectedNames = selections.get(group.name);
+      const groupKey = resolveGroupKey ? resolveGroupKey(group) : group.name;
+      const selectedNames = selections.get(groupKey) ?? selections.get(group.name);
       if (!selectedNames) continue;
 
       for (const plugin of group.plugins) {

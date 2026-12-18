@@ -229,3 +229,47 @@ fn test_enable_mod_blocks_conflicting_active_variant() {
     );
 }
 
+#[test]
+fn test_tri_hybrid_distinct_ue4ss_and_palschema_folder_names() {
+    let env = TestEnv::new_steam_win64();
+
+    let zip_filename = "Palvolve-1.2.0-3976-1-2-0-1700000000.zip";
+    let metadata_json = r#"{"mod_id": "palvolve_schema_id", "name": "Palvolve Data", "version": "1.2.0"}"#;
+    let mod_info = env.install_builder(
+        &ZipBuilder::new(zip_filename)
+            .add_text_file("Pal/Binaries/Win64/ue4ss/Mods/Palvolve/Scripts/main.lua", "print('Palvolve')")
+            .add_text_file("Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/PalvolveData/metadata.json", metadata_json)
+            .add_text_file("Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/PalvolveData/raw/palvolve.json", "{}")
+            .add_file("Pal/Content/Paks/~mods/Palvolve_P.pak", b"MOCK_PALVOLVE_PAK"),
+    ).expect("Tri-hybrid installation should succeed");
+
+    assert_eq!(mod_info.mod_type, ModType::Hybrid, "Must be classified as Hybrid");
+    assert_eq!(
+        mod_info.palschema_mod_id.as_deref(),
+        Some("palvolve_schema_id"),
+        "Must read palschema_mod_id from actual PalSchema/mods/PalvolveData/metadata.json"
+    );
+    assert_eq!(mod_info.extra_files.len(), 2, "Must track both PalSchema dir and ~mods PAK as extra_files");
+
+    let expected_ps = env.game_root.join("Pal").join("Binaries").join("Win64").join("ue4ss").join("Mods").join("PalSchema").join("mods").join("PalvolveData");
+    let expected_pak = env.game_root.join("Pal").join("Content").join("Paks").join("~mods").join("Palvolve_P.pak");
+    assert!(expected_ps.exists(), "PalSchema subfolder PalvolveData must exist on disk");
+    assert!(expected_pak.exists(), "~mods PAK must exist on disk");
+
+    let mut app_data = AppData::default();
+    app_data.settings.game_path = env.game_root.to_string_lossy().to_string();
+    app_data.settings.program_path = env.program_data.to_string_lossy().to_string();
+    app_data.mods = vec![mod_info.clone()];
+    ensure_default_profile(&mut app_data);
+
+    disable_mod_internal(&mut app_data, &env.program_data.to_string_lossy(), &mod_info.id)
+        .expect("disable_mod_internal should succeed");
+    assert!(!app_data.mods[0].enabled);
+
+    enable_mod_internal(&mut app_data, &env.program_data.to_string_lossy(), &mod_info.id)
+        .expect("enable_mod_internal should succeed");
+    assert!(app_data.mods[0].enabled);
+    assert!(expected_ps.exists(), "PalSchema subfolder PalvolveData must be restored after re-enable");
+    assert!(expected_pak.exists(), "~mods PAK must be restored after re-enable");
+}
+

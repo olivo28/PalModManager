@@ -170,9 +170,20 @@ pub fn parse_fomod_config(xml: &str) -> Result<FomodConfig, String> {
                 };
 
                 let type_descriptor = {
+                    let td_content = extract_tag_blocks(plug_content, "typeDescriptor")
+                        .into_iter()
+                        .next()
+                        .map(|(_, inner)| inner)
+                        .unwrap_or_else(|| plug_content.to_string());
+                    let re_default = Regex::new(r#"(?is)<defaultType\b([^>]*?)(?:/>|>(.*?)</defaultType>)"#).unwrap();
                     let re_t = Regex::new(r#"(?is)<type\b([^>]*?)(?:/>|>(.*?)</type>)"#).unwrap();
-                    re_t.captures(plug_content)
+                    re_default
+                        .captures(&td_content)
                         .and_then(|c| extract_attr(&c[1], "name"))
+                        .or_else(|| {
+                            re_t.captures(&td_content)
+                                .and_then(|c| extract_attr(&c[1], "name"))
+                        })
                         .unwrap_or_else(|| "Optional".to_string())
                 };
 

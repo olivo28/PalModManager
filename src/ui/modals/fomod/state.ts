@@ -10,9 +10,10 @@ export interface FomodState {
   existingMod?: any;
   currentStepIndex: number;
   openAccordionGroup: string | null;
-  selections: Map<string, Set<string>>; // group.name -> Set of plugin.name
+  selections: Map<string, Set<string>>; // groupKey -> Set of plugin.name
   flags: Map<string, string>;
-  rememberedSelections: Set<string>; // "${group.name}::${plugin.name}"
+  rememberedSelections: Set<string>; // "${groupKey}::${plugin.name}"
+  groupKeyMap: WeakMap<FomodGroup, string>;
 }
 
 const state: FomodState = {
@@ -23,10 +24,15 @@ const state: FomodState = {
   selections: new Map(),
   flags: new Map(),
   rememberedSelections: new Set(),
+  groupKeyMap: new WeakMap(),
 };
 
 export function getFomodState(): FomodState {
   return state;
+}
+
+export function getGroupKey(group: FomodGroup): string {
+  return state.groupKeyMap.get(group) || group.name;
 }
 
 export function initFomodState(
@@ -45,6 +51,7 @@ export function initFomodState(
   state.selections = new Map();
   state.flags = new Map();
   state.rememberedSelections = new Set();
+  state.groupKeyMap = new WeakMap();
 
   let savedChoices: Record<string, string[]> | undefined | null = existingMod?.fomodChoices;
   if (!savedChoices && existingMod) {
@@ -61,11 +68,24 @@ export function initFomodState(
     }
   }
 
-  // Pre-populate selections for each group based on saved choices or defaults
+  // Assign unique step-scoped keys so identical group names across steps never overwrite each other
+  const usedKeys = new Set<string>();
   for (const step of config.installSteps || []) {
     for (const group of step.groups || []) {
+      const baseKey = `${step.name}::${group.name}`;
+      let groupKey = baseKey;
+      let suffix = 2;
+      while (usedKeys.has(groupKey)) {
+        groupKey = `${baseKey}#${suffix}`;
+        suffix++;
+      }
+      usedKeys.add(groupKey);
+      state.groupKeyMap.set(group, groupKey);
+
       const selectedSet = new Set<string>();
-      const savedGroupPlugins = savedChoices ? savedChoices[group.name] : undefined;
+      const savedGroupPlugins = savedChoices
+        ? (savedChoices[groupKey]?.length ? savedChoices[groupKey] : savedChoices[group.name])
+        : undefined;
 
       if (savedGroupPlugins && savedGroupPlugins.length > 0) {
         let validSaved = savedGroupPlugins.filter((savedName) =>
@@ -81,7 +101,7 @@ export function initFomodState(
         if (validSaved.length > 0) {
           for (const pluginName of validSaved) {
             selectedSet.add(pluginName);
-            state.rememberedSelections.add(`${group.name}::${pluginName}`);
+            state.rememberedSelections.add(`${groupKey}::${pluginName}`);
           }
         }
       }
@@ -107,23 +127,27 @@ export function initFomodState(
         } else {
           // SelectAny, SelectAtLeastOne, SelectAtMostOne
           for (const p of group.plugins) {
+            if (p.typeDescriptor === 'NotUsable') continue;
             if (
               p.typeDescriptor === 'Required' ||
               p.typeDescriptor === 'Recommended' ||
               p.name.toLowerCase().includes('(recommended)')
             ) {
               selectedSet.add(p.name);
+              if (group.groupType === 'SelectAtMostOne') {
+                break;
+              }
             }
           }
         }
       }
 
-      state.selections.set(group.name, selectedSet);
+      state.selections.set(groupKey, selectedSet);
     }
   }
 
   // Initial flag evaluation
-  state.flags = computeActiveFlags(config, state.selections);
+  state.flags = computeActiveFlags(config, state.selections, getGroupKey);
 }
 
 export function getVisibleSteps(): FomodStep[] {
@@ -144,10 +168,11 @@ export function setPluginSelection(
   pluginName: string,
   isSelected: boolean
 ): void {
-  let groupSet = state.selections.get(group.name);
+  const groupKey = getGroupKey(group);
+  let groupSet = state.selections.get(groupKey);
   if (!groupSet) {
     groupSet = new Set();
-    state.selections.set(group.name, groupSet);
+    state.selections.set(groupKey, groupSet);
   }
 
   if (group.groupType === 'SelectExactlyOne') {
@@ -172,12 +197,12 @@ export function setPluginSelection(
   }
 
   if (state.config) {
-    state.flags = computeActiveFlags(state.config, state.selections);
+    state.flags = computeActiveFlags(state.config, state.selections, getGroupKey);
   }
 }
 
 export function isGroupValid(group: FomodGroup): boolean {
-  const groupSet = state.selections.get(group.name);
+  const groupSet = state.selections.get(getGroupKey(group));
   const count = groupSet ? groupSet.size : 0;
 
   switch (group.groupType) {
@@ -223,7 +248,7 @@ export function collectAllSelectedFiles(): FomodFileEntry[] {
   const visibleSteps = getVisibleSteps();
   for (const step of visibleSteps) {
     for (const group of step.groups) {
-      const selectedNames = state.selections.get(group.name);
+      const selectedNames = state.selections.get(getGroupKey(group));
       if (!selectedNames) continue;
 
       for (const plugin of group.plugins) {

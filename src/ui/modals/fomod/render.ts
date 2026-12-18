@@ -5,6 +5,7 @@ import { getIconSvg } from '../../icons/mod';
 import type { FomodGroup, FomodPlugin, FomodStep } from './types';
 import {
   getFomodState,
+  getGroupKey,
   isGroupValid,
   isStepValid,
   setPluginSelection,
@@ -156,8 +157,10 @@ export function renderSidebarSteps(
 
   const state = getFomodState();
   let totalSelected = 0;
-  for (const set of state.selections.values()) {
-    totalSelected += set.size;
+  for (const s of steps) {
+    for (const g of s.groups || []) {
+      totalSelected += state.selections.get(getGroupKey(g))?.size ?? 0;
+    }
   }
   const allValid = steps.every(isStepValid);
   const statusEl = fomodDom.el('fomod-sidebar-status-val');
@@ -216,15 +219,15 @@ export function renderGroupsFlow(step: FomodStep, onStateChange: () => void): vo
   }
 
   // Multi-Group: render as Accordion
-  if (!state.openAccordionGroup || !groups.some((g) => g.name === state.openAccordionGroup)) {
+  if (!state.openAccordionGroup || !groups.some((g) => getGroupKey(g) === state.openAccordionGroup)) {
     const firstInvalid = groups.find((g) => !isGroupValid(g));
-    state.openAccordionGroup = firstInvalid ? firstInvalid.name : groups[0].name;
+    state.openAccordionGroup = firstInvalid ? getGroupKey(firstInvalid) : getGroupKey(groups[0]);
   }
 
   groups.forEach((group) => {
     const accordionEl = renderAccordionGroup(
       group,
-      group.name === state.openAccordionGroup,
+      getGroupKey(group) === state.openAccordionGroup,
       onStateChange
     );
     flowContainer.appendChild(accordionEl);
@@ -252,9 +255,9 @@ export function renderSingleGroupView(group: FomodGroup, onStateChange: () => vo
   list.style.flexDirection = 'column';
   list.style.gap = '6px';
 
-  const isRadio = group.groupType === 'SelectExactlyOne' || group.groupType === 'SelectAtMostOne';
+  const isRadio = group.groupType === 'SelectExactlyOne';
   const state = getFomodState();
-  const selectedSet = state.selections.get(group.name) || new Set<string>();
+  const selectedSet = state.selections.get(getGroupKey(group)) || new Set<string>();
 
   for (const plugin of group.plugins) {
     const isSelected = selectedSet.has(plugin.name);
@@ -272,7 +275,8 @@ export function renderAccordionGroup(
   onStateChange: () => void
 ): HTMLElement {
   const state = getFomodState();
-  const selectedSet = state.selections.get(group.name) || new Set<string>();
+  const groupKey = getGroupKey(group);
+  const selectedSet = state.selections.get(groupKey) || new Set<string>();
   const isValid = isGroupValid(group);
   const { cleanTitle, instruction } = parseGroupHeader(group.name);
 
@@ -331,7 +335,7 @@ export function renderAccordionGroup(
   header.appendChild(right);
 
   header.addEventListener('click', () => {
-    state.openAccordionGroup = isOpen ? null : group.name;
+    state.openAccordionGroup = isOpen ? null : groupKey;
     onStateChange();
     if (!isOpen) {
       scrollToOpenAccordion();
@@ -354,7 +358,7 @@ export function renderAccordionGroup(
     body.appendChild(instrEl);
   }
 
-  const isRadio = group.groupType === 'SelectExactlyOne' || group.groupType === 'SelectAtMostOne';
+  const isRadio = group.groupType === 'SelectExactlyOne';
 
   for (const plugin of group.plugins) {
     const isSelected = selectedSet.has(plugin.name);
@@ -375,7 +379,8 @@ export function renderPluginOption(
 ): HTMLElement {
   const isNotUsable = plugin.typeDescriptor === 'NotUsable';
   const state = getFomodState();
-  const isRemembered = Boolean(state.rememberedSelections?.has(`${group.name}::${plugin.name}`));
+  const groupKey = getGroupKey(group);
+  const isRemembered = Boolean(state.rememberedSelections?.has(`${groupKey}::${plugin.name}`));
 
   const row = document.createElement('label');
   row.className = `fomod-option-item ${isSelected ? 'selected' : ''} ${isRemembered ? 'remembered' : ''} ${isNotUsable ? 'disabled' : ''}`;
@@ -386,7 +391,7 @@ export function renderPluginOption(
   // Input
   const input = document.createElement('input');
   input.type = isRadio ? 'radio' : 'checkbox';
-  input.name = `fomod-grp-${group.name}`;
+  input.name = `fomod-grp-${groupKey}`;
   input.className = 'fomod-option-input';
   input.checked = isSelected;
   input.disabled = isNotUsable;

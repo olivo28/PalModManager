@@ -1,3 +1,4 @@
+use std::path::Path;
 use crate::models::{AppData, ModInfo, Profile};
 use super::delta::{compute_profile_delta, apply_profile_delta};
 
@@ -19,6 +20,24 @@ pub fn switch_profile_with_handle(
         "switch_profile: Switching to profile '{}' (id: {}, ue4ss_enabled: {}, dependency_mode: {:?})",
         target_profile.name, target_profile.id, target_profile.ue4ss_enabled, target_profile.dependency_mode
     ));
+
+    // Preload any mods parked inside target profile's disabled_mods/ so compute_profile_delta sees them
+    if !program_path.is_empty() && target_profile.id != data.current_profile_id {
+        let target_disabled_dir = Path::new(program_path)
+            .join("profiles")
+            .join(&target_profile.id)
+            .join("disabled_mods");
+        if target_disabled_dir.exists() {
+            let mut parked_mods = Vec::new();
+            crate::commands::mod_commands::scan::scan_disabled_mods(&target_disabled_dir, &mut parked_mods);
+            for mut pm in parked_mods {
+                pm.enabled = false;
+                if !data.mods.iter().any(|m| m.id.eq_ignore_ascii_case(&pm.id) || m.name.eq_ignore_ascii_case(&pm.name)) {
+                    data.mods.push(pm);
+                }
+            }
+        }
+    }
 
     let current_profile = {
         let current_id = &data.current_profile_id;

@@ -22,5 +22,6 @@ pub mod crash_diagnostics_tests;
 pub mod ue4ss_log_tests;
 pub mod fomod_tests;
 pub mod profile_delta_tests;
+pub mod sacred_triangle_tests;
 
 

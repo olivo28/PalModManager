@@ -188,6 +188,7 @@ pub fn consolidate_mod_folder_metadata(folder: &Path) -> Option<crate::models::P
                     if meta.nexus_picture_url.is_none() && legacy_parsed.nexus_picture_url.is_some() { meta.nexus_picture_url = legacy_parsed.nexus_picture_url; }
                     if meta.nexus_url.is_none() && legacy_parsed.nexus_url.is_some() { meta.nexus_url = legacy_parsed.nexus_url; }
                     if meta.nexus_mod_id.is_none() && legacy_parsed.nexus_mod_id.is_some() { meta.nexus_mod_id = legacy_parsed.nexus_mod_id; }
+                    if meta.source_zip.is_none() && legacy_parsed.source_zip.is_some() { meta.source_zip = legacy_parsed.source_zip; }
                     if meta.custom_notes.is_none() && legacy_parsed.custom_notes.is_some() { meta.custom_notes = legacy_parsed.custom_notes; }
                     if meta.category.is_none() && legacy_parsed.category.is_some() { meta.category = legacy_parsed.category; }
                     if meta.routes.is_none() && legacy_parsed.routes.is_some() { meta.routes = legacy_parsed.routes; }
@@ -346,8 +347,22 @@ fn save_pmm_meta_path(m: &ModInfo, path_str: &str) -> Result<(), String> {
         path.join("modinfo.pmm.json")
     };
 
-    if let Ok(json) = serde_json::to_string_pretty(&meta) {
-        let _ = fs::write(&pmm_path, json);
+    match serde_json::to_string_pretty(&meta) {
+        Ok(json) => {
+            if let Err(e) = fs::write(&pmm_path, json) {
+                crate::logger::log(&format!(
+                    "[save_pmm_meta] Warning: failed writing '{}': {}",
+                    pmm_path.display(),
+                    e
+                ));
+            }
+        }
+        Err(e) => {
+            crate::logger::log(&format!(
+                "[save_pmm_meta] Warning: failed serializing metadata for '{}': {}",
+                m.name, e
+            ));
+        }
     }
     Ok(())
 }

@@ -537,6 +537,9 @@
     "col_asset_actions": "Ações",
     "btn_open_modal": "Abrir em Janela",
     "btn_inspect_asset": "Inspecionar",
+    "docx_readonly_badge": "Documento somente leitura",
+    "docx_open_external": "Abrir no aplicativo padrão",
+    "search_files_placeholder": "Filtrar arquivos...",
     "filter_all": "Todos",
     "filter_blueprints": "Blueprints",
     "filter_textures": "Texturas",
@@ -1694,6 +1697,7 @@
     "backup_restored": "Backup restaurado com sucesso!",
     "export_success": "Exportado com sucesso para {path}",
     "export_failed": "Falha ao exportar: {error}",
+    "saved": "Alterações salvas com sucesso",
     "profile_created": "Perfil \"{name}\" criado",
     "profile_switched": "Alterado para o perfil \"{name}\"",
     "profile_switching": "Alternando para o perfil \"{name}\" e sincronizando arquivos...",
@@ -1795,6 +1799,7 @@
     "nxm_login_required": "Inicie sessão na sua conta do Nexus Mods para descarregar mods automaticamente via links NXM.",
     "nxm_downloading": "Descarregando mod do Nexus Mods...",
     "nxm_download_success": "Mod descarregado e instalado com sucesso a partir do Nexus Mods!",
+    "nxm_download_cancelled": "A instalação do mod foi cancelada.",
     "nxm_download_failed": "Falha ao descarregar mod do Nexus Mods: {error}"
   },
   "nxm_queue": {
@@ -2026,6 +2031,7 @@
     "badge_all_required": "Todos obrigatórios",
     "badge_optional": "Qualquer",
     "sidebar_status_title": "Status",
+    "sidebar_steps_title": "ETAPAS DE INSTALAÇÃO",
     "sidebar_selected_title": "Opções",
     "status_ready": "Pronto",
     "status_pending": "Pendente",

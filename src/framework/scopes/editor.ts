@@ -13,8 +13,10 @@ export interface EditorDomMap {
   'editor-revert-btn': HTMLButtonElement;
   'editor-body': HTMLElement;
   'editor-mod-panel': HTMLElement;
+  'editor-mod-panel-resizer': HTMLElement;
   'editor-mod-tree': HTMLElement;
   'editor-file-tree': HTMLElement;
+  'editor-file-tree-resizer': HTMLElement;
   'editor-content-area': HTMLElement;
   'editor-file-path': HTMLElement;
   'editor-monaco-container': HTMLElement;
@@ -46,8 +48,6 @@ export interface EditorDomMap {
   'editor-status-encoding': HTMLElement;
   'editor-status-language': HTMLElement;
   'editor-status': HTMLElement;
-  'editor-new-file-btn': HTMLButtonElement;
-  'editor-new-folder-btn': HTMLButtonElement;
   'editor-quickfix-banner': HTMLElement;
   'editor-input-wrap': HTMLElement;
   'editor-gutter': HTMLElement;

@@ -537,6 +537,9 @@
     "col_asset_actions": "操作",
     "btn_open_modal": "在弹窗中打开",
     "btn_inspect_asset": "检查",
+    "docx_readonly_badge": "只读文档",
+    "docx_open_external": "在默认应用中打开",
+    "search_files_placeholder": "筛选文件...",
     "filter_all": "全部",
     "filter_blueprints": "蓝图",
     "filter_textures": "贴图",
@@ -1694,6 +1697,7 @@
     "backup_restored": "模组备份还原成功！",
     "export_success": "已成功导出至 {path}",
     "export_failed": "导出失败: {error}",
+    "saved": "更改已成功保存",
     "profile_created": "配置“{name}”已创建",
     "profile_switched": "已切换到配置“{name}”",
     "profile_switching": "正在切换到配置“{name}”并同步文件...",
@@ -1795,6 +1799,7 @@
     "nxm_login_required": "请登录您的 Nexus Mods 账户以通过 NXM 链接自动下载模组。",
     "nxm_downloading": "正在从 Nexus Mods 下载模组...",
     "nxm_download_success": "已成功从 Nexus Mods 下载并安装模组！",
+    "nxm_download_cancelled": "已取消模组安装。",
     "nxm_download_failed": "从 Nexus Mods 下载模组失败: {error}"
   },
   "nxm_queue": {
@@ -2026,6 +2031,7 @@
     "badge_all_required": "全部必选",
     "badge_optional": "任意",
     "sidebar_status_title": "状态",
+    "sidebar_steps_title": "安装步骤",
     "sidebar_selected_title": "已选配置",
     "status_ready": "就绪",
     "status_pending": "待选择",

@@ -21,13 +21,52 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 const RESOURCES_ROOT = path.join(REPO_ROOT, 'resources');
 
-// Default Steam and UE4SS paths
+// Default fallback Steam path when libraryfolders.vdf is unavailable
 const DEFAULT_STEAMAPPS = 'C:\\Program Files (x86)\\Steam\\steamapps';
-const DEFAULT_UE4SS_DIR = path.join(DEFAULT_STEAMAPPS, 'common\\Palworld\\Pal\\Binaries\\Win64\\ue4ss');
-const DEFAULT_GAME_PAK = path.join(DEFAULT_STEAMAPPS, 'common\\Palworld\\Pal\\Content\\Paks\\Pal-Windows.pak');
 
 const isSyncMode = process.argv.includes('--sync');
-const targetArg = process.argv.find(a => a.startsWith('--target='))?.split('=')[1] || null;
+const getCliArg = (prefix) => process.argv.find(a => a.startsWith(prefix))?.slice(prefix.length) || null;
+const targetArg = getCliArg('--target=');
+
+function resolvePaths() {
+  let gameDir = getCliArg('--game-dir=');
+  let steamappsDir = null;
+
+  if (!gameDir) {
+    const vdfs = [
+      'C:\\Program Files (x86)\\Steam\\steamapps\\libraryfolders.vdf',
+      'C:\\Program Files\\Steam\\steamapps\\libraryfolders.vdf',
+    ];
+    for (const vdf of vdfs) {
+      if (!fs.existsSync(vdf)) continue;
+      try {
+        for (const m of fs.readFileSync(vdf, 'utf8').matchAll(/"path"\s+"([^"]+)"/gi)) {
+          const saDir = path.join(m[1].replace(/\\\\/g, '\\'), 'steamapps');
+          const candGame = path.join(saDir, 'common', 'Palworld');
+          if (fs.existsSync(candGame) || fs.existsSync(path.join(saDir, 'appmanifest_1623730.acf'))) {
+            gameDir = candGame;
+            steamappsDir = saDir;
+            break;
+          }
+        }
+      } catch {}
+      if (gameDir) break;
+    }
+  }
+
+  gameDir = gameDir || path.join(DEFAULT_STEAMAPPS, 'common', 'Palworld');
+  if (!steamappsDir) {
+    const parent = path.dirname(gameDir);
+    steamappsDir = path.basename(parent).toLowerCase() === 'common' ? path.dirname(parent) : DEFAULT_STEAMAPPS;
+  }
+  const positional = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null;
+  return {
+    gameDir,
+    steamappsDir,
+    ue4ssDir: getCliArg('--ue4ss-dir=') || positional || path.join(gameDir, 'Pal', 'Binaries', 'Win64', 'ue4ss'),
+    gamePakPath: getCliArg('--pak=') || path.join(gameDir, 'Pal', 'Content', 'Paks', 'Pal-Windows.pak'),
+  };
+}
 
 // Terminal colors
 const colors = {
@@ -126,11 +165,11 @@ function resolveGameVersion(buildId) {
 }
 
 // 1. Detect Steam build ID
-function detectSteamBuildId() {
-  const cliBuild = process.argv.find(a => a.startsWith('--build-id='))?.split('=')[1];
+function detectSteamBuildId(steamappsDir) {
+  const cliBuild = getCliArg('--build-id=');
   if (cliBuild) return cliBuild;
 
-  const acfPath = path.join(DEFAULT_STEAMAPPS, 'appmanifest_1623730.acf');
+  const acfPath = path.join(steamappsDir, 'appmanifest_1623730.acf');
   if (fs.existsSync(acfPath)) {
     try {
       const content = fs.readFileSync(acfPath, 'utf8');
@@ -207,14 +246,27 @@ function detectPalSchemaVersion(ue4ssDir) {
   return '0.6.7';
 }
 
+function findDumpFile(dir, commit, ext) {
+  const preferred = path.join(dir, `Pal-5.1.1-0+++UE5+Release-5.1-${commit}.${ext}`);
+  if (fs.existsSync(preferred) || !fs.existsSync(dir)) return preferred;
+  const matches = fs.readdirSync(dir).filter(f => f.toLowerCase().endsWith(`.${ext}`))
+    .map(f => ({ p: path.join(dir, f), m: fs.statSync(path.join(dir, f)).mtimeMs })).sort((a, b) => b.m - a.m);
+  return matches[0]?.p || preferred;
+}
+
+function resolveBpSdkDir(ue4ssDir) {
+  const inside = path.join(ue4ssDir, 'UE4SS_SDK');
+  return fs.existsSync(inside) ? inside : (fs.existsSync(path.join(ue4ssDir, '..', 'UE4SS_SDK')) ? path.join(ue4ssDir, '..', 'UE4SS_SDK') : inside);
+}
+
 // Definition of 7 targets
-function getTargets(ue4ssDir, buildId, ue4ssCommit, palschemaVersion) {
+function getTargets(ue4ssDir, gamePakPath, buildId, ue4ssCommit, palschemaVersion) {
   return [
     {
       id: 'mappings',
       name: 'Unreal Mappings (.usmap)',
       desc: 'GVAS Save Doctor unversioned property deserialization',
-      sourcePath: path.join(ue4ssDir, `Pal-5.1.1-0+++UE5+Release-5.1-${ue4ssCommit}.usmap`),
+      sourcePath: findDumpFile(ue4ssDir, ue4ssCommit, 'usmap'),
       isDirectory: false,
       resourceDir: path.join(RESOURCES_ROOT, 'mappings'),
       targetFileName: `Palworld_${buildId}.usmap`,
@@ -226,7 +278,7 @@ function getTargets(ue4ssDir, buildId, ue4ssCommit, palschemaVersion) {
       id: 'jmap',
       name: 'JSON Property Mappings (.jmap)',
       desc: 'Complete property AST and enum mapping (trumank format)',
-      sourcePath: path.join(ue4ssDir, `Pal-5.1.1-0+++UE5+Release-5.1-${ue4ssCommit}.jmap`),
+      sourcePath: findDumpFile(ue4ssDir, ue4ssCommit, 'jmap'),
       isDirectory: false,
       resourceDir: path.join(RESOURCES_ROOT, 'jmap'),
       targetFileName: `Palworld_${buildId}.jmap.zip`,
@@ -276,7 +328,7 @@ function getTargets(ue4ssDir, buildId, ue4ssCommit, palschemaVersion) {
       id: 'bp_sdk',
       name: 'Blueprint SDK Dummy Assets (UE4SS_SDK)',
       desc: '14,090 dummy asset files for Unreal Engine Editor modding',
-      sourcePath: path.join(ue4ssDir, 'UE4SS_SDK'),
+      sourcePath: resolveBpSdkDir(ue4ssDir),
       isDirectory: true,
       resourceDir: path.join(RESOURCES_ROOT, 'bp_sdk'),
       targetFileName: `Palworld_BP_SDK_${buildId}.zip`,
@@ -302,7 +354,7 @@ function getTargets(ue4ssDir, buildId, ue4ssCommit, palschemaVersion) {
       id: 'blueprints',
       name: 'Live Blueprints Catalog (.pak)',
       desc: '20,000+ blueprint asset classes from Pal-Windows.pak',
-      sourcePath: DEFAULT_GAME_PAK,
+      sourcePath: gamePakPath,
       isDirectory: false,
       isPakTarget: true,
       resourceDir: path.join(RESOURCES_ROOT, 'blueprints'),
@@ -315,7 +367,7 @@ function getTargets(ue4ssDir, buildId, ue4ssCommit, palschemaVersion) {
       id: 'datatables',
       name: 'PalSchema DataTables Catalog (.pak)',
       desc: 'Cooked DataTables and row definitions from Pal-Windows.pak',
-      sourcePath: DEFAULT_GAME_PAK,
+      sourcePath: gamePakPath,
       isDirectory: false,
       isPakTarget: true,
       resourceDir: path.join(RESOURCES_ROOT, 'datatables'),
@@ -555,8 +607,8 @@ function updateMasterManifest(buildId, ue4ssCommit, palschemaVersion) {
 
 // MAIN EXECUTION
 console.log(`\n${colors.bold}=== PalModManager - UE4SS Dumps Sync & Inspector ===${colors.reset}`);
-const ue4ssDir = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : DEFAULT_UE4SS_DIR;
-const buildId = detectSteamBuildId();
+const { steamappsDir, ue4ssDir, gamePakPath } = resolvePaths();
+const buildId = detectSteamBuildId(steamappsDir);
 const ue4ssCommit = detectUe4ssCommit(ue4ssDir);
 const palschemaVersion = detectPalSchemaVersion(ue4ssDir);
 
@@ -565,7 +617,7 @@ console.log(`Detected Steam Build:  ${colors.green}${buildId}${colors.reset} (Pa
 console.log(`Detected UE4SS Commit: ${colors.yellow}${ue4ssCommit}${colors.reset}`);
 console.log(`Detected PalSchema:    ${colors.cyan}v${palschemaVersion}${colors.reset}\n`);
 
-const targets = getTargets(ue4ssDir, buildId, ue4ssCommit, palschemaVersion);
+const targets = getTargets(ue4ssDir, gamePakPath, buildId, ue4ssCommit, palschemaVersion);
 
 // Header Table
 console.log('------------------------------------------------------------------------------------------------------------------');

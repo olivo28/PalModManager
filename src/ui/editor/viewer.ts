@@ -19,6 +19,7 @@ import { triggerWorkspaceScan, loadWorkspaceDiagnosticsForMod } from './monaco/p
 import { initEditorStatusBar, updateStatusBarModInfo, setStatusBarMode } from './monaco/statusBar';
 import { renderPakExplorer } from './pakExplorer';
 import { renderInlineUAssetInspector } from './uassetInline';
+import { renderDocxPreview } from './docxPreview';
 
 export interface FileBuffer {
   current: string;
@@ -327,6 +328,29 @@ export async function loadFileContent(filePath: string, lineNumber?: number): Pr
         setStatusBarMode('binary', {
           size: result.fileSize ? formatBytes(result.fileSize) : undefined,
           lang: 'Image',
+        });
+        return;
+      } else if (result.configType === 'docx') {
+        editorPath.innerHTML = renderEditorBreadcrumbs(modDisplayName, result.path || filePath);
+        const fileSizeFormatted = result.fileSize ? formatBytes(result.fileSize) : undefined;
+        if (preview) {
+          renderDocxPreview(preview, {
+            modId: state.editorModId || '',
+            filePath: result.path || filePath,
+            markdown: result.content,
+            fileSizeLabel: fileSizeFormatted,
+          });
+          preview.style.display = 'block';
+        }
+        if (monacoContainer) monacoContainer.style.display = 'none';
+        _originalContent = null;
+        if (formatBtn) formatBtn.style.display = 'none';
+        if (previewBtn) previewBtn.style.display = 'none';
+        if (diffBtn) diffBtn.style.display = 'none';
+        if (restoreBtn) restoreBtn.style.display = 'none';
+        setStatusBarMode('binary', {
+          size: fileSizeFormatted,
+          lang: 'DOCX',
         });
         return;
       } else {

@@ -537,6 +537,9 @@
     "col_asset_actions": "Actions",
     "btn_open_modal": "Open in Window",
     "btn_inspect_asset": "Inspect",
+    "docx_readonly_badge": "Read-only Document",
+    "docx_open_external": "Open in Default App",
+    "search_files_placeholder": "Filter files...",
     "filter_all": "All",
     "filter_blueprints": "Blueprints",
     "filter_textures": "Textures",
@@ -1705,6 +1708,7 @@
     "folder_unassigned": "Mod removed from folder",
     "export_success": "Exported to {path}",
     "export_failed": "Export failed: {error}",
+    "saved": "Changes saved successfully",
     "refreshing": "Refreshing...",
     "refresh_info": "Refresh info",
     "dlls_cleaned": "Cleaned {count} conflicting DLL(s). Files moved to quarantine.",
@@ -1795,6 +1799,7 @@
     "nxm_login_required": "Please log in to your Nexus Mods account to download mods automatically via NXM links.",
     "nxm_downloading": "Downloading mod from Nexus Mods...",
     "nxm_download_success": "Mod successfully downloaded and installed from Nexus Mods!",
+    "nxm_download_cancelled": "Mod installation was cancelled.",
     "nxm_download_failed": "Failed to download mod from Nexus Mods: {error}"
   },
   "nxm_queue": {
@@ -2026,6 +2031,7 @@
     "badge_all_required": "All required",
     "badge_optional": "Any",
     "sidebar_status_title": "Status",
+    "sidebar_steps_title": "INSTALLATION STEPS",
     "sidebar_selected_title": "Choices",
     "status_ready": "Ready",
     "status_pending": "Pending",

@@ -1,6 +1,6 @@
 import { fomodDom } from '../../../framework';
 import { bus } from '../../../framework';
-import { t } from '../../../utils/i18n';
+import { t, updateDOMTranslations } from '../../../utils/i18n';
 import { buildFomodManifest, installModWithManifest } from '../../../api/mods';
 import { parseModFilename } from '../../mods/library/helpers';
 import { resolveFomodVersionConsensus } from './version';
@@ -8,6 +8,7 @@ import {
   collectAllSelectedFiles,
   getCurrentVisibleStep,
   getFomodState,
+  getGroupKey,
   getVisibleSteps,
   isCurrentStepValid,
   isGroupValid,
@@ -41,6 +42,7 @@ export function openFomodModal(): void {
   ensureFomodModalInDom();
   const modal = fomodDom.el('fomod-modal');
   if (modal) {
+    updateDOMTranslations(modal);
     modal.classList.add('visible', 'active');
   }
   renderCurrentStep();
@@ -135,7 +137,7 @@ export function updateNavigationButtons(totalSteps: number): void {
   const nextLabel = fomodDom.el('fomod-next-label');
 
   const groups = step?.groups || [];
-  const openIdx = groups.findIndex((g) => g.name === state.openAccordionGroup);
+  const openIdx = groups.findIndex((g) => getGroupKey(g) === state.openAccordionGroup);
   const currentGroup = openIdx >= 0 ? groups[openIdx] : groups[0];
 
   const isMultiGroup = groups.length > 1;
@@ -174,7 +176,7 @@ export async function handleNextClick(): Promise<void> {
   if (!step) return;
 
   const groups = step.groups || [];
-  const openIdx = groups.findIndex((g) => g.name === state.openAccordionGroup);
+  const openIdx = groups.findIndex((g) => getGroupKey(g) === state.openAccordionGroup);
   const currentGroup = openIdx >= 0 ? groups[openIdx] : groups[0];
 
   // If current group is not valid, do not advance
@@ -184,7 +186,7 @@ export async function handleNextClick(): Promise<void> {
 
   // If there are more groups within this step, advance to next group!
   if (groups.length > 1 && openIdx < groups.length - 1) {
-    state.openAccordionGroup = groups[openIdx + 1].name;
+    state.openAccordionGroup = getGroupKey(groups[openIdx + 1]);
     renderCurrentStep();
     scrollToOpenAccordion();
     return;
@@ -213,11 +215,11 @@ export function handlePrevClick(): void {
   if (!step) return;
 
   const groups = step.groups || [];
-  const openIdx = groups.findIndex((g) => g.name === state.openAccordionGroup);
+  const openIdx = groups.findIndex((g) => getGroupKey(g) === state.openAccordionGroup);
 
   // If there are previous groups in this step, go to previous group!
   if (groups.length > 1 && openIdx > 0) {
-    state.openAccordionGroup = groups[openIdx - 1].name;
+    state.openAccordionGroup = getGroupKey(groups[openIdx - 1]);
     renderCurrentStep();
     scrollToOpenAccordion();
     return;
@@ -229,7 +231,7 @@ export function handlePrevClick(): void {
     const prevStep = visibleSteps[state.currentStepIndex];
     if (prevStep?.groups && prevStep.groups.length > 1) {
       // Open the last group of that previous step
-      state.openAccordionGroup = prevStep.groups[prevStep.groups.length - 1].name;
+      state.openAccordionGroup = getGroupKey(prevStep.groups[prevStep.groups.length - 1]);
     } else {
       state.openAccordionGroup = null;
     }

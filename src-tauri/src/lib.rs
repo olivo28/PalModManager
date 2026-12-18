@@ -1,3 +1,4 @@
+pub mod bootstrap;
 pub mod commands;
 pub mod profiles;
 pub mod db;
@@ -73,75 +74,7 @@ pub fn run() {
     logger::log("=== APPLICATION STARTED (cargo run / .exe) ===");
     logger::log(&format!("PMM-Core Engine: Initializing desktop runtime v{}", env!("CARGO_PKG_VERSION")));
 
-    #[cfg(target_os = "windows")]
-    let program_path = std::env::var("LOCALAPPDATA")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|_| std::env::temp_dir())
-        .join("PalModManager");
-
-    #[cfg(not(target_os = "windows"))]
-    let program_path = std::env::var("HOME")
-        .map(|h| std::path::PathBuf::from(h).join(".local").join("share"))
-        .unwrap_or_else(|_| std::env::temp_dir())
-        .join("PalModManager");
-    
-    let default_program_path = program_path.clone();
-
-    // Check if executable directory contains a portable sentinel or local data.json
-    let exe_dir = std::env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(|parent| parent.to_path_buf()));
-
-    let is_portable_boot = exe_dir.as_ref().map(|dir| {
-        dir.join("portable.txt").is_file()
-            || dir.join(".portable").is_file()
-            || dir.join("data.json").is_file()
-    }).unwrap_or(false);
-
-    let mut active_program_path = if is_portable_boot {
-        let p_dir = exe_dir.unwrap();
-        logger::log(&format!("Portable environment detected alongside executable: {}", p_dir.display()));
-        p_dir
-    } else {
-        default_program_path.clone()
-    };
-
-    logger::log(&format!("Loading database from {}", active_program_path.display()));
-    let start_db = std::time::Instant::now();
-    let mut data = db::load_db(&active_program_path.to_string_lossy());
-    
-    // Auto-create initial snapshot if game path is configured
-    if !data.settings.game_path.is_empty() {
-        let _ = safety_backup::create_initial_safety_backup(&data.settings.game_path, &active_program_path.to_string_lossy(), false);
-    }
-
-    logger::log(&format!("Database loaded successfully in {:?}", start_db.elapsed()));
-
-    if !is_portable_boot {
-        if let Some(ref custom_path) = data.settings.custom_data_path {
-            if !custom_path.is_empty() {
-                let target_dir = if custom_path == "__portable__" {
-                    std::env::current_exe()
-                        .ok()
-                        .and_then(|p| p.parent().map(|parent| parent.to_path_buf()))
-                        .unwrap_or_else(|| default_program_path.clone())
-                } else {
-                    std::path::PathBuf::from(custom_path)
-                };
-                logger::log(&format!("Redirecting database location to custom path: {}", target_dir.display()));
-                active_program_path = target_dir;
-                let custom_data = db::load_db(&active_program_path.to_string_lossy());
-                data = custom_data;
-            }
-        }
-    } else {
-        data.settings.custom_data_path = Some("__portable__".to_string());
-    }
-
-    if data.settings.program_path != active_program_path.to_string_lossy().to_string() {
-        data.settings.program_path = active_program_path.to_string_lossy().to_string();
-        let _ = db::save_db(&active_program_path.to_string_lossy(), &data);
-    }
+    let data = bootstrap::paths::load_initial_app_data();
 
     let is_debug = data.settings.debug_console.unwrap_or(false);
     logger::set_console_visibility(is_debug);
@@ -242,6 +175,7 @@ pub fn run() {
             config_commands::set_mod_configs,
             config_commands::list_mod_files,
             config_commands::read_mod_file,
+            commands::docx_reader::open_mod_file_external,
             config_commands::save_mod_file,
             config_commands::delete_mod_file,
             config_commands::restore_mod_backup,
@@ -267,7 +201,6 @@ pub fn run() {
             nexus_commands::download_nxm_file,
             nexus_commands::handle_nxm_download,
             settings_commands::open_url,
-            settings_commands::set_ue4ss_control_mode,
             library_commands::get_library,
             library_commands::install_mod_from_library,
             library_commands::remove_from_library,
@@ -446,268 +379,30 @@ pub fn run() {
                 }
                 data.settings.clone()
             };
-            if let Some(window) = app.get_webview_window("main") {
-                let is_max = settings.window_maximized.unwrap_or(false);
-                let current_mon = window.current_monitor().ok().flatten();
-                let (mon_w, mon_h) = current_mon.as_ref().map(|m| {
-                    let sf = m.scale_factor();
-                    (m.size().width as f64 / sf, m.size().height as f64 / sf)
-                }).unwrap_or((1920.0, 1080.0));
+            bootstrap::window::restore_main_window_geometry(app, &settings);
+            bootstrap::watchers::spawn_reflection_prewarm(
+                settings.program_path.clone(),
+                settings.game_path.clone(),
+            );
+            bootstrap::watchers::dispatch_startup_deep_links(app.handle());
 
-                let (target_w, target_h) = match (settings.window_width, settings.window_height) {
-                    (Some(w), Some(h)) if w > 100.0 && h > 100.0 && w < (mon_w - 50.0) && h < (mon_h - 50.0) => (w, h),
-                    _ => (1100.0, 700.0),
-                };
-                let _ = window.set_size(tauri::Size::Logical(tauri::LogicalSize::new(target_w, target_h)));
-
-                if !is_max {
-                    if let (Some(x), Some(y)) = (settings.window_x, settings.window_y) {
-                        let is_on_screen = if let Ok(monitors) = window.available_monitors() {
-                            monitors.into_iter().any(|m| {
-                                let m_pos = m.position();
-                                let m_size = m.size();
-                                let sf = m.scale_factor();
-                                let m_log_x = m_pos.x as f64 / sf;
-                                let m_log_y = m_pos.y as f64 / sf;
-                                let m_log_w = m_size.width as f64 / sf;
-                                let m_log_h = m_size.height as f64 / sf;
-                                x >= m_log_x - 100.0
-                                    && x < m_log_x + m_log_w - 100.0
-                                    && y >= m_log_y - 50.0
-                                    && y < m_log_y + m_log_h - 50.0
-                            })
-                        } else {
-                            false
-                        };
-                        if is_on_screen {
-                            let _ = window.set_position(tauri::Position::Logical(tauri::LogicalPosition::new(x, y)));
-                        } else {
-                            let _ = window.center();
-                        }
-                    } else {
-                        let _ = window.center();
-                    }
-                } else {
-                    let _ = window.center();
-                    let _ = window.maximize();
-                }
-                let _ = window.show();
-            }
-
-            // Asynchronously pre-warm all reflection databases (USMAP, SDK, DataTables, Blueprints)
-            let prog_path = settings.program_path.clone();
-            let g_path = settings.game_path.clone();
-            std::thread::Builder::new()
-                .name("pmm-reflection-prewarm".into())
-                .spawn(move || {
-                    std::thread::sleep(std::time::Duration::from_millis(400));
-                    crate::logger::log("Pre-warming reflection databases in background...");
-                    let _ = crate::usmap::get_or_load_schema(&prog_path);
-                    let _ = crate::usmap::get_or_load_sdk_index(&prog_path, &g_path);
-                    let _ = crate::usmap::get_or_load_datatable_index(&prog_path);
-                    let _ = crate::usmap::get_or_load_blueprint_index(&prog_path);
-                    let _ = crate::usmap::load_palschema_definitions_for_monaco(&prog_path, &g_path, true);
-                    crate::logger::log("Reflection databases pre-warmed successfully.");
-                })
-                .ok();
-
-            // Check if launched directly with palmodmanager:// or nxm:// deep link
-            for arg in std::env::args() {
-                if arg.starts_with("palmodmanager://") {
-                    crate::logger::log(&format!("setup: Application launched directly with deep link: {}", arg));
-                    let app_handle = app.handle().clone();
-                    let url_clone = arg.clone();
-                    std::thread::spawn(move || {
-                        std::thread::sleep(std::time::Duration::from_millis(1200));
-                        let _ = app_handle.emit("nexus-oauth-deep-link", url_clone);
-                    });
-                } else if arg.starts_with("nxm://") {
-                    crate::logger::log(&format!("setup: Application launched directly with NXM link: {}", arg));
-                    let app_handle = app.handle().clone();
-                    let url_clone = arg.clone();
-                    std::thread::spawn(move || {
-                        std::thread::sleep(std::time::Duration::from_millis(1200));
-                        let _ = app_handle.emit("nexus-nxm-download", url_clone);
-                    });
-                }
-            }
-
-            // Spawn background thread to watch the Steam Workshop mods folder for changes
-            let handle = app.handle().clone();
-            std::thread::spawn(move || {
-                let mut last_mods_hash = String::new();
-                loop {
-                    std::thread::sleep(std::time::Duration::from_secs(3));
-                    let state = handle.state::<AppState>();
-                    let game_path = {
-                        match state.data.lock() {
-                            Ok(data) => data.settings.game_path.clone(),
-                            Err(_) => continue,
-                        }
-                    };
-                    if game_path.is_empty() {
-                        continue;
-                    }
-
-                    let settings = crate::workshop::read_pal_mod_settings(&game_path);
-                    if settings.workshop_root.is_empty() {
-                        continue;
-                    }
-
-                    let path = std::path::Path::new(&settings.workshop_root);
-                    if !path.exists() {
-                        continue;
-                    }
-
-                    let mut current_hash = String::new();
-                    if let Ok(entries) = std::fs::read_dir(path) {
-                        let mut entries_vec = Vec::new();
-                        for entry in entries.flatten() {
-                            if let Ok(meta) = entry.metadata() {
-                                if let Ok(mtime) = meta.modified() {
-                                    entries_vec.push(format!("{}:{:?}", entry.file_name().to_string_lossy(), mtime));
-                                }
-                            }
-                        }
-                        entries_vec.sort();
-                        current_hash = entries_vec.join("|");
-                    }
-
-                    if !current_hash.is_empty() && current_hash != last_mods_hash {
-                        if !last_mods_hash.is_empty() {
-                            let _ = handle.emit("workshop-directory-changed", ());
-                        }
-                        last_mods_hash = current_hash;
-                    }
-                }
-            });
-
-            // Start reactive filesystem watcher on all active mod directories
             let (game_dir, prog_path) = {
                 let state = app.state::<AppState>();
                 let lock_res = state.data.lock();
                 lock_res.map(|d| (d.settings.game_path.clone(), d.settings.program_path.clone())).unwrap_or_default()
             };
 
-            let mut watch_paths = Vec::new();
-            if !game_dir.is_empty() {
-                let gp = std::path::Path::new(&game_dir);
-                let game_profile = crate::dependency_checker::build_game_profile(gp);
-
-                // Watch standard / detected UE4SS mods directory (and its mods.txt)
-                if game_profile.ue4ss_mods_dir.exists() {
-                    watch_paths.push(game_profile.ue4ss_mods_dir.clone());
-                } else if game_profile.binaries_dir.exists() {
-                    watch_paths.push(game_profile.binaries_dir.clone());
-                }
-
-                // Also ensure standard win64 ue4ss folder is watched if present
-                let win64_ue4ss = gp.join("Pal").join("Binaries").join("Win64").join("ue4ss");
-                if win64_ue4ss.exists() && !watch_paths.contains(&win64_ue4ss) {
-                    watch_paths.push(win64_ue4ss);
-                }
-
-                // Watch Paks (~mods, LogicMods)
-                let paks_dir = gp.join("Pal").join("Content").join("Paks");
-                if paks_dir.exists() {
-                    watch_paths.push(paks_dir);
-                }
-
-                // Watch NativeMods
-                let native_mods = gp.join("Mods").join("NativeMods");
-                if native_mods.exists() {
-                    watch_paths.push(native_mods);
-                }
-
-                // Native Steam Workshop content directory (steamapps/workshop/content/1623730)
-                let ws_settings = crate::workshop::read_pal_mod_settings(&game_dir);
-                if !ws_settings.workshop_root.is_empty() {
-                    let ws_path = std::path::PathBuf::from(&ws_settings.workshop_root);
-                    if ws_path.exists() {
-                        watch_paths.push(ws_path);
-                    }
-                } else {
-                    let default_ws = gp
-                        .parent().and_then(|p| p.parent()).and_then(|p| p.parent())
-                        .map(|p| p.join("workshop").join("content").join("1623730"));
-                    if let Some(ws_path) = default_ws {
-                        if ws_path.exists() {
-                            watch_paths.push(ws_path);
-                        }
-                    }
-                }
-            }
-            if !prog_path.is_empty() {
-                let p = std::path::Path::new(&prog_path);
-                watch_paths.push(p.join("mods-library"));
-            }
-
-            watcher::start_fs_watcher(app.handle().clone(), watch_paths);
-
-            // Crash Doctor: Iniciar centinela reactivo de crashes
-            if !game_dir.is_empty() {
-                let crash_watcher_enabled = settings.enable_crash_watcher.unwrap_or(true);
-                crash_diagnostics::watcher::set_crash_watcher_enabled(crash_watcher_enabled);
-                crash_diagnostics::watcher::start_crash_watcher(
-                    app.handle().clone(),
-                    std::path::PathBuf::from(&game_dir),
-                );
-            }
+            let crash_watcher_enabled = settings.enable_crash_watcher.unwrap_or(true);
+            bootstrap::watchers::init_runtime_watchers(
+                app.handle().clone(),
+                &game_dir,
+                &prog_path,
+                crash_watcher_enabled,
+            );
 
             Ok(())
         })
-        .on_window_event(|window, event| {
-            if window.label() == "main" {
-                match event {
-                    tauri::WindowEvent::Resized(_) | tauri::WindowEvent::Moved(_) => {
-                        let is_max = window.is_maximized().unwrap_or(false);
-                        let is_min = window.is_minimized().unwrap_or(false);
-                        let state = window.state::<AppState>();
-                        let lock_res = state.data.lock();
-                        if let Ok(mut data) = lock_res {
-                            data.settings.window_maximized = Some(is_max);
-                            if !is_max && !is_min {
-                                if let Ok(size) = window.inner_size() {
-                                    if let Ok(scale_factor) = window.scale_factor() {
-                                        let logical = size.to_logical::<f64>(scale_factor);
-                                        let is_screen_sized = window.current_monitor().ok().flatten().map(|m| {
-                                            let sf = m.scale_factor();
-                                            let mw = m.size().width as f64 / sf;
-                                            let mh = m.size().height as f64 / sf;
-                                            logical.width >= (mw - 40.0) && logical.height >= (mh - 60.0)
-                                        }).unwrap_or(false);
-
-                                        if !is_screen_sized && logical.width > 100.0 && logical.height > 100.0 {
-                                            data.settings.window_width = Some(logical.width);
-                                            data.settings.window_height = Some(logical.height);
-                                        }
-                                    }
-                                }
-                                if let Ok(pos) = window.outer_position() {
-                                    if let Ok(scale_factor) = window.scale_factor() {
-                                        let logical_pos = pos.to_logical::<f64>(scale_factor);
-                                        if logical_pos.x > -10000.0 && logical_pos.y > -10000.0 {
-                                            data.settings.window_x = Some(logical_pos.x);
-                                            data.settings.window_y = Some(logical_pos.y);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    tauri::WindowEvent::CloseRequested { .. } | tauri::WindowEvent::Destroyed => {
-                        let state = window.state::<AppState>();
-                        let lock_res = state.data.lock();
-                        if let Ok(data) = lock_res {
-                            let data_clone = data.clone();
-                            drop(data);
-                            let _ = db::save_db(&data_clone.settings.program_path, &data_clone);
-                        }
-                    }
-                    _ => {}
-                }
-            }
-        })
+        .on_window_event(bootstrap::window::handle_main_window_event)
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

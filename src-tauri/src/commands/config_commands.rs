@@ -456,6 +456,14 @@ pub fn read_mod_file(mod_id: String, file_path: String, state: State<AppState>) 
         }));
     }
 
+    if ext == "docx" {
+        let markdown = crate::commands::docx_reader::extract_docx_to_markdown(&full_path)?;
+        return Ok(serde_json::json!({
+            "content": markdown, "path": file_path, "configType": "docx", "isReadOnly": true,
+            "modifiedTime": modified_time, "fileSize": file_size, "modVersion": mod_info.version.clone(),
+        }));
+    }
+
     let content = fs::read_to_string(&full_path).map_err(|e| format!("Cannot read file: {}", e))?;
     crate::logger::log(&format!("read_mod_file: Read '{}' for mod '{}' ({} bytes)", file_path, mod_id, content.len()));
 

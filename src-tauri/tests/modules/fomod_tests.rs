@@ -356,3 +356,154 @@ fn test_deduce_fomod_choices_matching_filenames() {
 
     let _ = fs::remove_dir_all(&temp_dir);
 }
+
+#[test]
+fn test_parse_fomod_dependency_type_default_recommended() {
+    let xml = r#"
+    <config>
+        <moduleName>Ranching Variety</moduleName>
+        <installSteps>
+            <installStep name="Modified Vanilla Ranchers">
+                <optionalFileGroups>
+                    <group name="Ranchers" type="SelectAny">
+                        <plugins>
+                            <plugin name="Caprity">
+                                <description>Ranch products</description>
+                                <typeDescriptor>
+                                    <dependencyType>
+                                        <defaultType name="Recommended"/>
+                                        <patterns>
+                                            <pattern>
+                                                <dependencies operator="And">
+                                                    <flagDependency flag="mode" value="Minimal"/>
+                                                </dependencies>
+                                                <type name="Optional"/>
+                                            </pattern>
+                                        </patterns>
+                                    </dependencyType>
+                                </typeDescriptor>
+                            </plugin>
+                        </plugins>
+                    </group>
+                </optionalFileGroups>
+            </installStep>
+        </installSteps>
+    </config>
+    "#;
+
+    let config = parse_fomod_config(xml).expect("parse failed");
+    assert_eq!(config.install_steps.len(), 1);
+    assert_eq!(config.install_steps[0].groups[0].plugins[0].type_descriptor, "Recommended");
+}
+
+#[test]
+fn test_deduce_fomod_choices_duplicate_group_names_across_steps() {
+    let temp_dir = std::env::temp_dir().join(format!("test_deduce_dup_{}", uuid::Uuid::new_v4()));
+    let mod_dir = temp_dir.join("PalSchema").join("mods").join("RanchingVariety");
+    fs::create_dir_all(&mod_dir.join("raw")).unwrap();
+    fs::write(mod_dir.join("raw").join("caprity.json"), "{\"ranch\": \"caprity\"}").unwrap();
+    fs::write(mod_dir.join("raw").join("mozza.json"), "{\"ranch\": \"mozza\"}").unwrap();
+
+    let zip_path = temp_dir.join("ranching_fomod.zip");
+    {
+        let file = fs::File::create(&zip_path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        let options = zip::write::SimpleFileOptions::default();
+
+        zip.start_file("vanilla/caprity/raw/caprity.json", options).unwrap();
+        zip.write_all(b"{\"ranch\": \"caprity\"}").unwrap();
+        zip.start_file("meat/mozza/raw/mozza.json", options).unwrap();
+        zip.write_all(b"{\"ranch\": \"mozza\"}").unwrap();
+        zip.finish().unwrap();
+    }
+
+    let make_step = |step_name: &str, plugin_name: &str, src: &str| FomodStep {
+        name: step_name.to_string(),
+        visible: None,
+        groups: vec![FomodGroup {
+            name: "Options".to_string(),
+            group_type: "SelectAny".to_string(),
+            plugins: vec![FomodPlugin {
+                id: plugin_name.to_string(),
+                name: plugin_name.to_string(),
+                description: String::new(),
+                image: None,
+                image_base64: None,
+                type_descriptor: "Recommended".to_string(),
+                files: vec![FomodFileEntry {
+                    source: src.to_string(),
+                    destination: "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/RanchingVariety".to_string(),
+                    priority: 0,
+                    is_folder: true,
+                }],
+                condition_flags: vec![],
+            }],
+        }],
+    };
+
+    let config = FomodConfig {
+        module_name: "RanchingVariety".to_string(),
+        module_image: None,
+        info: None,
+        required_install_files: vec![],
+        install_steps: vec![
+            make_step("Modified Vanilla Ranchers", "Caprity", "vanilla/caprity"),
+            make_step("New Meat Ranchers", "Mozza", "meat/mozza"),
+        ],
+        conditional_file_installs: vec![],
+        banner_base64: None,
+    };
+
+    let mod_info = ModInfo {
+        id: "ranch_test".to_string(),
+        name: "RanchingVariety".to_string(),
+        mod_type: ModType::PalSchema,
+        nexus_mod_id: None,
+        nexus_url: None,
+        nexus_author: None,
+        nexus_summary: None,
+        nexus_picture_url: None,
+        nexus_endorsements: None,
+        nexus_downloads: None,
+        version: "1.0.0".to_string(),
+        install_date: String::new(),
+        source_zip: String::new(),
+        config_path: None,
+        config_paths: None,
+        config_type: None,
+        enabled: true,
+        game_path: mod_dir.to_string_lossy().to_string(),
+        disabled_path: String::new(),
+        pak_destination: None,
+        has_enabled_txt: false,
+        mods_txt_order: None,
+        extra_files: vec![],
+        nexus_description: None,
+        nexus_version_cached: None,
+        nexus_cached_at: None,
+        nexus_category: None,
+        nexus_tags: vec![],
+        github_repo: None,
+        github_version: None,
+        github_cached_at: None,
+        update_date: None,
+        library_zip: None,
+        ignored_version: None,
+        nexus_file_id: None,
+        ignored_keys: None,
+        has_pending_update: None,
+        origin_load_method: None,
+        custom_notes: None,
+        original_name: None,
+        custom_name: None,
+        fomod_choices: None,
+        palschema_mod_id: None,
+    };
+
+    let deduced = deduce_fomod_choices_from_disk(&temp_dir, &mod_info, &config, &zip_path);
+    assert_eq!(deduced.get("Modified Vanilla Ranchers::Options"), Some(&vec!["Caprity".to_string()]));
+    assert_eq!(deduced.get("New Meat Ranchers::Options"), Some(&vec!["Mozza".to_string()]));
+    assert!(deduced.get("Options").is_none(), "Duplicate group names must use step-scoped keys");
+
+    let _ = fs::remove_dir_all(&temp_dir);
+}

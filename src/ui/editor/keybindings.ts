@@ -6,6 +6,7 @@ import { editorDom, mainDom } from '../../framework';
 import { bus } from '../../framework/core/bus';
 import { getMonacoEditor } from './monaco/instance';
 import { openFind } from './search';
+import { initEditorPanelResizers } from './resizers';
 
 function updateEditorKbdHint(): void {
   const kbd = document.querySelector('.editor-kbd-hint[data-shortcut-id="editor.save"]');
@@ -20,6 +21,7 @@ function updateEditorKbdHint(): void {
 
 export function setupEditorKeybindings(): void {
   updateEditorKbdHint();
+  initEditorPanelResizers();
   bus.on('shortcuts:changed', () => updateEditorKbdHint());
 
   const saveBtn = editorDom.elMaybe('editor-save-btn');

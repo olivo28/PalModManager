@@ -315,11 +315,17 @@ pub async fn install_mod_with_manifest(
         }
 
         let lib_zip_dest = library::get_library_path(&program_path, &lib_folder_name).join(&target_zip_name);
-        let pmm_dest = std::path::PathBuf::from(format!("{}.pmm.json", lib_zip_dest.to_string_lossy()));
-        let _ = std::fs::write(&pmm_dest, serde_json::to_string_pretty(&final_mod).unwrap_or_default());
-
         final_mod.source_zip = target_zip_name.clone();
         final_mod.library_zip = Some(lib_zip_dest.to_string_lossy().to_string());
+
+        let pmm_dest = std::path::PathBuf::from(format!("{}.pmm.json", lib_zip_dest.to_string_lossy()));
+        if let Err(e) = std::fs::write(&pmm_dest, serde_json::to_string_pretty(&final_mod).unwrap_or_default()) {
+            crate::logger::log(&format!(
+                "[install_mod_with_manifest] Warning: failed writing library sidecar '{}': {}",
+                pmm_dest.display(),
+                e
+            ));
+        }
     } else {
         final_mod.library_zip = Some(zip_path.clone());
     }
@@ -328,12 +334,14 @@ pub async fn install_mod_with_manifest(
     {
         let mut data = state.data.lock().map_err(|e| e.to_string())?;
 
-        final_mod.library_zip = Some(
-            library::get_library_path(&program_path, &lib_folder_name)
-                .join(&final_mod.source_zip)
-                .to_string_lossy()
-                .to_string(),
-        );
+        if final_mod.library_zip.is_none() {
+            final_mod.library_zip = Some(
+                library::get_library_path(&program_path, &lib_folder_name)
+                    .join(&final_mod.source_zip)
+                    .to_string_lossy()
+                    .to_string(),
+            );
+        }
         
         // Check if an active conflicting mod or variant already exists
         let should_auto_disable = {

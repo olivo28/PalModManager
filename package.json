@@ -9,12 +9,15 @@
     "build:beta": "powershell -ExecutionPolicy Bypass -File ./scripts/build_beta.ps1",
     "check": "tsc --noEmit",
     "test": "cargo test --manifest-path src-tauri/Cargo.toml --test integration_tests",
+    "test:frontend": "vitest run",
     "test:verbose": "cargo test --manifest-path src-tauri/Cargo.toml --test integration_tests -- --nocapture --test-threads=1",
     "clean": "node scripts/clean-cache.js",
     "dumps:check": "node scripts/sync_ue4ss_dumps.js",
     "dumps:sync": "node scripts/sync_ue4ss_dumps.js --sync",
     "site:dev": "vite website",
     "site:build": "vite build website",
+    "site:v2:dev": "vite website-v2",
+    "site:v2:build": "vite build website-v2",
     "site:screenshots": "node scripts/capture-site-assets.mjs",
     "tauri": "tauri"
   },
@@ -30,6 +33,7 @@
     "@tauri-apps/cli": "^2.12.0",
     "@types/marked": "^6.0.0",
     "typescript": "^7.0.2",
-    "vite": "^8.1.5"
+    "vite": "^8.1.5",
+    "vitest": "^5.1.2"
   }
 }

@@ -659,17 +659,19 @@ export async function openInstallModalForZip(
       analysis.detectedVersion = preferredVersion;
     }
     if (extraMetadata) {
-      const pic = extraMetadata.pictureUrl || extraMetadata.thumbnailPath || '';
+      const prev = (analysis as any).nexusInfo || {};
+      const pic = extraMetadata.pictureUrl || extraMetadata.thumbnailPath || prev.pictureUrl || '';
       (analysis as any).nexusInfo = {
-        modId: extraMetadata.workshopId || 0,
-        name: preferredName || analysis.modinfo?.name || '',
-        author: extraMetadata.author || analysis.modinfo?.author || '',
-        summary: extraMetadata.description || analysis.modinfo?.description || (extraMetadata.workshopId ? `Steam Workshop Mod (ID: ${extraMetadata.workshopId})` : ''),
+        ...prev,
+        modId: extraMetadata.workshopId || prev.modId || preferredNexusId || 0,
+        name: preferredName || prev.name || analysis.modinfo?.name || '',
+        author: extraMetadata.author || prev.author || analysis.modinfo?.author || '',
+        summary: extraMetadata.description || prev.summary || analysis.modinfo?.description || (extraMetadata.workshopId ? `Steam Workshop Mod (ID: ${extraMetadata.workshopId})` : ''),
         pictureUrl: pic,
-        version: preferredVersion || analysis.detectedVersion || '1.0.0',
-        downloads: 0,
-        endorsements: 0,
-        isWorkshop: !!extraMetadata.workshopId,
+        version: preferredVersion || prev.version || analysis.detectedVersion || '1.0.0',
+        downloads: prev.downloads ?? 0,
+        endorsements: prev.endorsements ?? 0,
+        isWorkshop: !!extraMetadata.workshopId || !!prev.isWorkshop,
       };
     }
 

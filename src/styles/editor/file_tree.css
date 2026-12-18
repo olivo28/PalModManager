@@ -1,10 +1,19 @@
 #editor-file-tree {
   width: clamp(170px, calc(195px * var(--ui-scale, 1)), 260px);
+  min-width: 150px;
+  max-width: 480px;
   flex-shrink: 0;
   background: var(--bg-secondary);
-  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.editor-file-tree-content {
+  flex: 1;
   overflow-y: auto;
-  padding: calc(8px * var(--ui-scale, 1));
+  padding: calc(6px * var(--ui-scale, 1)) calc(8px * var(--ui-scale, 1));
 }
 
 .editor-tree-folder-header {
@@ -173,9 +182,11 @@
 
 /* Header & Action Toolbar for Active Mod File Tree */
 .editor-file-tree-header {
-  padding: calc(6px * var(--ui-scale, 1)) calc(8px * var(--ui-scale, 1));
+  padding: calc(8px * var(--ui-scale, 1)) calc(10px * var(--ui-scale, 1));
   border-bottom: 1px solid var(--border);
-  margin-bottom: calc(6px * var(--ui-scale, 1));
+  margin-bottom: 0;
+  flex-shrink: 0;
+  background: var(--bg-secondary);
   display: flex;
   flex-direction: column;
   gap: calc(6px * var(--ui-scale, 1));
@@ -194,7 +205,38 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: calc(140px * var(--ui-scale, 1));
+  max-width: 100%;
+}
+
+.editor-file-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.editor-file-search-icon {
+  position: absolute;
+  left: 8px;
+  display: inline-flex;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.editor-file-search-input {
+  width: 100%;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: var(--text-xs, 11px);
+  padding: calc(4px * var(--ui-scale, 1)) calc(8px * var(--ui-scale, 1)) calc(4px * var(--ui-scale, 1)) calc(26px * var(--ui-scale, 1));
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+}
+
+.editor-file-search-input:focus {
+  border-color: var(--accent);
 }
 
 .editor-file-tree-actions {

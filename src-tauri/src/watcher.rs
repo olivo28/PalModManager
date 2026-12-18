@@ -28,7 +28,17 @@ pub fn pause_watcher_guard() -> WatcherPauseGuard {
     WatcherPauseGuard
 }
 
-pub fn start_fs_watcher(app_handle: AppHandle, paths_to_watch: Vec<PathBuf>) {
+pub fn start_fs_watcher(
+    app_handle: AppHandle,
+    paths_to_watch: Vec<PathBuf>,
+    workshop_root: Option<PathBuf>,
+) {
+    let normalized_workshop_root = workshop_root.map(|p| {
+        p.to_string_lossy()
+            .replace('\\', "/")
+            .trim_end_matches('/')
+            .to_lowercase()
+    });
     std::thread::spawn(move || {
         let (tx, rx) = channel();
 
@@ -93,6 +103,17 @@ pub fn start_fs_watcher(app_handle: AppHandle, paths_to_watch: Vec<PathBuf>) {
                         continue;
                     }
                     if !pending_paths.is_empty() && last_event_time.elapsed() >= Duration::from_millis(150) {
+                        if let Some(ref ws_root) = normalized_workshop_root {
+                            let has_workshop_change = pending_paths.iter().any(|p| {
+                                let norm = p.replace('\\', "/").to_lowercase();
+                                norm == *ws_root || norm.starts_with(&format!("{}/", ws_root))
+                            });
+                            if has_workshop_change {
+                                crate::logger::log("[Watcher] Workshop directory changed; emitting workshop-directory-changed");
+                                let _ = app_handle.emit("workshop-directory-changed", ());
+                            }
+                        }
+
                         let payload = serde_json::json!({
                             "paths": pending_paths.clone(),
                         });

@@ -11,7 +11,6 @@ import { escapeHtml } from '../utils/helpers';
 import { t } from '../utils/i18n';
 import { openInstallModalForZip, setInstallModalCallback } from '../ui/modals/installer';
 import { mainDom, fomodDom, bus } from '../framework';
-import { getState } from '../state';
 import { getIconSvg } from '../ui/icons/mod';
 
 export interface NxmQueueItem {
@@ -23,6 +22,7 @@ export interface NxmQueueItem {
   modName: string;
   modAuthor?: string;
   modPictureUrl?: string;
+  modSummary?: string;
   modVersion?: string;
   status: 'queued' | 'downloading' | 'awaiting_install' | 'installing' | 'done' | 'cancelled' | 'error';
   progress: number;
@@ -180,6 +180,7 @@ export async function enqueueNxmDownload(nxmUrl: string): Promise<void> {
         newItem.modName = meta.name;
         newItem.modAuthor = meta.author || undefined;
         newItem.modPictureUrl = meta.pictureUrl || undefined;
+        newItem.modSummary = meta.summary || undefined;
         if (meta.version) newItem.modVersion = meta.version;
         renderQueueUI();
       }
@@ -289,14 +290,15 @@ export async function checkNextInstall(): Promise<void> {
   nextToInstall.status = 'installing';
   renderQueueUI();
 
-  // If mod metadata is still the fallback placeholder 'Mod #1234', fetch real metadata before opening modal
-  if (nextToInstall.modName.startsWith('Mod #') && nextToInstall.modId) {
+  // Resolve missing metadata (title or pictureUrl) before opening installer modal
+  if ((nextToInstall.modName.startsWith('Mod #') || !nextToInstall.modPictureUrl) && nextToInstall.modId) {
     try {
       const meta = await getNxmModMetadata(nextToInstall.gameDomain || 'palworld', nextToInstall.modId);
       if (meta && meta.name) {
         nextToInstall.modName = meta.name;
         if (meta.author) nextToInstall.modAuthor = meta.author;
         if (meta.pictureUrl) nextToInstall.modPictureUrl = meta.pictureUrl;
+        if (meta.summary) nextToInstall.modSummary = meta.summary;
         if (meta.version) nextToInstall.modVersion = meta.version;
         renderQueueUI();
       }
@@ -308,37 +310,17 @@ export async function checkNextInstall(): Promise<void> {
   setInstallModalCallback(async (success: boolean) => {
     isInstallingActive = false;
 
-    let isActuallyInstalled = success;
-    if (!isActuallyInstalled) {
-      // Reload mods from disk to ensure state.allMods is fresh
-      try {
-        const { loadMods } = await import('../ui/mods/loader');
-        await loadMods();
-      } catch {}
-
-      const state = getState();
-      const normQueueName = (nextToInstall.modName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      isActuallyInstalled = state.allMods.some((m) => {
-        if (nextToInstall.modId && m.nexusModId && m.nexusModId === nextToInstall.modId) {
-          return true;
-        }
-        if (normQueueName && m.name) {
-          const normModName = m.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-          if (normModName === normQueueName || normModName.includes(normQueueName) || normQueueName.includes(normModName)) {
-            return true;
-          }
-        }
-        return false;
-      });
-    }
-
-    nextToInstall.status = isActuallyInstalled ? 'done' : 'cancelled';
+    nextToInstall.status = success ? 'done' : 'cancelled';
     renderQueueUI();
 
-    if (isActuallyInstalled) {
+    if (success) {
+      console.info('[NxmQueue] Mod installed successfully:', nextToInstall.modName);
       showToast(t('nexus_profile.nxm_download_success'), 'success');
       const { loadMods } = await import('../ui/mods/loader');
       await loadMods();
+    } else {
+      console.info('[NxmQueue] Mod installation cancelled by user:', nextToInstall.modName);
+      showToast(t('nexus_profile.nxm_download_cancelled'), 'info');
     }
 
     // Clean up temporary zip file
@@ -366,7 +348,12 @@ export async function checkNextInstall(): Promise<void> {
     nextToInstall.tempZipPath,
     nextToInstall.modName,
     nextToInstall.modId,
-    nextToInstall.modVersion
+    nextToInstall.modVersion,
+    {
+      author: nextToInstall.modAuthor,
+      description: nextToInstall.modSummary,
+      pictureUrl: nextToInstall.modPictureUrl,
+    }
   ).catch((err) => {
     console.error('[NxmQueue] Failed to open installer modal:', err);
     isInstallingActive = false;
