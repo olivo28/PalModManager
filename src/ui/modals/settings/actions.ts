@@ -85,7 +85,6 @@ export async function handleSettingsBrowse(): Promise<void> {
 }
 
 export async function handleAutoDetectGamePath(): Promise<void> {
-  const pathInput = settingsDom.el('settings-game-path');
   const pathStatus = settingsDom.el('settings-path-status');
   const autoDetectBtn = settingsDom.elMaybe('settings-auto-detect-btn');
   if (autoDetectBtn) autoDetectBtn.disabled = true;
@@ -94,16 +93,8 @@ export async function handleAutoDetectGamePath(): Promise<void> {
   pathStatus.className = 'settings-path-status checking';
 
   try {
-    const { autoDetectGamePath } = await import('../../../api/settings');
-    const detected = await autoDetectGamePath();
-    if (detected) {
-      pathInput.value = detected;
-      pathStatus.textContent = t('settings.path_auto_detected');
-      pathStatus.className = 'settings-path-status valid';
-    } else {
-      pathStatus.textContent = t('settings.path_not_found');
-      pathStatus.className = 'settings-path-status invalid';
-    }
+    const { runMultiInstallDetection } = await import('./installPicker');
+    await runMultiInstallDetection({ onlyIfInputEmpty: false });
   } catch (err) {
     pathStatus.textContent = String(err);
     pathStatus.className = 'settings-path-status invalid';

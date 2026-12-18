@@ -26,7 +26,9 @@ pub fn build_fomod_install_manifest_internal(
             .to_string()
     });
 
-    let is_wingdk = game_path.join("Pal").join("Binaries").join("WinGDK").exists();
+    let root = crate::dependency_checker::detect_game_root(game_path)
+        .unwrap_or_else(|| game_path.to_path_buf());
+    let is_wingdk = crate::dependency_checker::is_wingdk_root(&root);
 
     // Sort files by priority ascending (higher priority overwrites earlier entries)
     let mut sorted_entries = selected_files.to_vec();

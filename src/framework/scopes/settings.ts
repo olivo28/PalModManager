@@ -8,6 +8,7 @@ export interface SettingsDomMap {
   'settings-auto-detect-btn': HTMLButtonElement;
   'settings-browse-btn': HTMLButtonElement;
   'settings-path-status': HTMLElement;
+  'settings-detected-installs-list': HTMLElement;
   'settings-steam-protocol-row': HTMLElement;
   'settings-steam-proto-handler': HTMLElement;
   'settings-steam-proto-badge': HTMLElement;

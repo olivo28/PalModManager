@@ -13,8 +13,17 @@ export async function validateGamePath(path: string): Promise<string> {
   return invoke('validate_game_path', { path });
 }
 
+export interface DetectedInstallation {
+  path: string;
+  platform: 'Steam' | 'Xbox' | string;
+}
+
 export async function autoDetectGamePath(): Promise<string | null> {
   return invoke('auto_detect_game_path');
+}
+
+export async function detectAllGamePaths(): Promise<DetectedInstallation[]> {
+  return invoke('detect_all_game_paths');
 }
 
 export async function setHideNativeMods(hide: boolean): Promise<AppSettings> {

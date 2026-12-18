@@ -43,11 +43,39 @@ pub fn get_file_date(path: &str) -> Option<String> {
     Some(dt.format("%d.%m.%Y").to_string())
 }
 
+/// Determines whether a canonical game root is Xbox Game Pass (WinGDK) vs Steam (Win64).
+/// Prioritizes real shipping executables over directory existence so stray WinGDK folders in Steam don't hijack platform detection.
+pub fn is_wingdk_root(root: &Path) -> bool {
+    let win64_dir = root.join("Pal").join("Binaries").join("Win64");
+    let wingdk_dir = root.join("Pal").join("Binaries").join("WinGDK");
+    let has_win64_exe = win64_dir.join("Palworld-Win64-Shipping.exe").exists();
+    let has_wingdk_exe = wingdk_dir.join("Palworld-WinGDK-Shipping.exe").exists();
+
+    let has_xbox_markers = root.join("gamelaunchhelper.exe").exists()
+        || root.parent().map(|p| p.join("gamelaunchhelper.exe").exists()).unwrap_or(false)
+        || root.join("MicrosoftGame.config").exists()
+        || root.parent().map(|p| p.join("MicrosoftGame.config").exists()).unwrap_or(false);
+
+    if has_wingdk_exe && !has_win64_exe {
+        return true;
+    }
+    if has_win64_exe && !has_wingdk_exe {
+        return false;
+    }
+    if has_wingdk_exe && has_win64_exe {
+        return has_xbox_markers;
+    }
+
+    if has_xbox_markers {
+        return true;
+    }
+    wingdk_dir.exists() && !win64_dir.exists()
+}
+
 pub fn get_binaries_dir(game_path: &Path) -> std::path::PathBuf {
     let root = detect_game_root(game_path).unwrap_or_else(|| game_path.to_path_buf());
-    let wingdk = root.join("Pal").join("Binaries").join("WinGDK");
-    if wingdk.exists() {
-        wingdk
+    if is_wingdk_root(&root) {
+        root.join("Pal").join("Binaries").join("WinGDK")
     } else {
         root.join("Pal").join("Binaries").join("Win64")
     }
@@ -131,7 +159,7 @@ pub fn detect_game_root(path: &Path) -> Option<std::path::PathBuf> {
 pub fn build_game_profile(game_root: &Path) -> GameProfile {
     let root = detect_game_root(game_root).unwrap_or_else(|| game_root.to_path_buf());
     let wingdk = root.join("Pal").join("Binaries").join("WinGDK");
-    let is_xbox = wingdk.exists();
+    let is_xbox = is_wingdk_root(&root);
     
     let binaries_dir = if is_xbox {
         wingdk

@@ -49,7 +49,7 @@ pub fn set_game_path(path: String, state: State<AppState>) -> Result<Value, Stri
     crate::logger::log(&format!("settings: Game path set to '{}'", resolved_path));
 
     let mut data = state.data.lock().map_err(|e| e.to_string())?;
-    data.settings.game_path = resolved_path;
+    crate::game_detector::installation_store::switch_installation_state(&mut data, &resolved_path);
     let settings = get_overridden_settings(&data);
     let result = serde_json::to_value(&settings).map_err(|e| e.to_string())?;
     let data_clone = data.clone();

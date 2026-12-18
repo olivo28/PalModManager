@@ -25,11 +25,7 @@ pub async fn launch_game(state: State<'_, AppState>) -> Result<(), String> {
     let root = &canonical_root;
     let _ = crate::altermatic::sync_load_list(root, &enabled_mod_ids, &all_mods);
     let wingdk = root.join("Pal").join("Binaries").join("WinGDK");
-    let is_xbox = wingdk.exists()
-        || root.join("gamelaunchhelper.exe").exists()
-        || root.parent().map(|p| p.join("gamelaunchhelper.exe").exists()).unwrap_or(false)
-        || root.join("MicrosoftGame.config").exists()
-        || root.parent().map(|p| p.join("MicrosoftGame.config").exists()).unwrap_or(false);
+    let is_xbox = crate::dependency_checker::is_wingdk_root(root);
 
     let enabled_mods: Vec<_> = all_mods
         .iter()

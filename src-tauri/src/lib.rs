@@ -130,6 +130,7 @@ pub fn run() {
             updater::get_running_distribution_command,
             game_detector::validate_game_path,
             game_detector::auto_detect_game_path,
+            game_detector::detect_all_game_paths,
             image_proxy::fetch_and_cache_image,
             image_proxy::get_image_cache_size,
             image_proxy::purge_image_cache,
