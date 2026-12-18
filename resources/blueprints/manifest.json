@@ -1,36 +1,50 @@
 {
   "schema_version": "1.0.0",
-  "latest_game_version": "v1.0.5",
-  "latest_steam_build_id": "25246127",
-  "updated_at": "2026-09-15T21:05:32.732Z",
+  "latest_game_version": "v1.1",
+  "latest_steam_build_id": "27199634",
+  "updated_at": "2026-12-18T02:47:21.939675800+00:00",
   "blueprints": [
     {
-      "game_version": "v1.0.5",
-      "steam_build_id": "25246127",
+      "app_id": 1623730,
+      "blueprints_filename": "Palworld_Blueprints_27199634.json",
+      "blueprints_url": "https://raw.githubusercontent.com/olivo28/PalModManager/main/resources/blueprints/Palworld_Blueprints_27199634.json",
+      "build_id": "Pal-5.1.1-0+++UE5+Release-5.1-2281fa31",
+      "engine_version": "UE5.1.1",
+      "file_size_bytes": 8314248,
+      "game_version": "v1.1",
+      "is_latest": true,
+      "sha256": "8d768b0ddd822ce8fa0e09cb597a02121e7b311f0ad834d8745eee5c7c00ede4",
+      "source": "Pal-Windows.pak",
+      "steam_build_id": "27199634",
+      "total_blueprints": 22721
+    },
+    {
       "app_id": 1623730,
       "blueprints_filename": "Palworld_Blueprints_25246127.json",
       "blueprints_url": "https://raw.githubusercontent.com/olivo28/PalModManager/main/resources/blueprints/Palworld_Blueprints_25246127.json",
-      "sha256": "d62b05e2282c8911807dd037cc75c72e788751b5a6708813f3c6444c551f3ff9",
-      "file_size_bytes": 7566056,
-      "total_blueprints": 20969,
-      "engine_version": "UE5.1.1",
       "build_id": "Pal-5.1.1-0+++UE5+Release-5.1-2281fa31",
+      "engine_version": "UE5.1.1",
+      "file_size_bytes": 7566056,
+      "game_version": "v1.0.5",
+      "is_latest": false,
+      "sha256": "d62b05e2282c8911807dd037cc75c72e788751b5a6708813f3c6444c551f3ff9",
       "source": "Pal-Windows.pak",
-      "is_latest": true
+      "steam_build_id": "25246127",
+      "total_blueprints": 20969
     },
     {
-      "game_version": "v1.0.3",
-      "steam_build_id": "24575825",
       "app_id": 1623730,
       "blueprints_filename": "Palworld_Blueprints_24575825.json",
       "blueprints_url": "https://raw.githubusercontent.com/olivo28/PalModManager/main/resources/blueprints/Palworld_Blueprints_24575825.json",
-      "sha256": "c8ec30d2888b12251dc8087622f9ea502011539d2aad9f5a4c4617ec1de97528",
-      "file_size_bytes": 7549048,
-      "total_blueprints": 20921,
-      "engine_version": "UE5.1.1",
       "build_id": "Pal-5.1.1-0+++UE5+Release-5.1-c838a8ac",
+      "engine_version": "UE5.1.1",
+      "file_size_bytes": 7549048,
+      "game_version": "v1.0.3",
+      "is_latest": false,
+      "sha256": "c8ec30d2888b12251dc8087622f9ea502011539d2aad9f5a4c4617ec1de97528",
       "source": "Pal-Windows.pak",
-      "is_latest": false
+      "steam_build_id": "24575825",
+      "total_blueprints": 20921
     }
   ]
 }
