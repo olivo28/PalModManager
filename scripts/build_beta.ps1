@@ -32,7 +32,7 @@ $TauriJson = Get-Content -Raw $TauriConfPath | ConvertFrom-Json
 $BaseVersion = ($TauriJson.version -replace '-.*$', '').Trim()
 
 if ([string]::IsNullOrWhiteSpace($BaseVersion)) {
-    $BaseVersion = "1.7.2"
+    $BaseVersion = "1.7.4"
 }
 
 Write-Host ""

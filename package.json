@@ -16,8 +16,7 @@
     "dumps:sync": "node scripts/sync_ue4ss_dumps.js --sync",
     "site:dev": "vite website",
     "site:build": "vite build website",
-    "site:v2:dev": "vite website-v2",
-    "site:v2:build": "vite build website-v2",
+    "site:preview": "vite preview website",
     "site:screenshots": "node scripts/capture-site-assets.mjs",
     "tauri": "tauri"
   },

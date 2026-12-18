@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PalModManager — Mods &amp; Profiles</title>
+  <meta name="description" content="Every Palworld mod type in one place: PAK, UE4SS, PalSchema, LogicMods, Hybrid, Altermatic, and SaveGames with instant profile switching." />
+  <meta name="theme-color" content="#050505" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <link rel="canonical" href="https://olivo28.github.io/PalModManager/mods" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PalModManager" />
+  <meta property="og:title" content="PalModManager — Mods &amp; Profiles" />
+  <meta property="og:description" content="Organize PAK, UE4SS, PalSchema, LogicMods, and Hybrid mods with instant profile switching and safe config preservation." />
+  <meta property="og:url" content="https://olivo28.github.io/PalModManager/mods" />
+  <meta property="og:image" content="https://olivo28.github.io/PalModManager/logo.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/styles/tokens.css" />
+  <link rel="stylesheet" href="./src/styles/base.css" />
+  <link rel="stylesheet" href="./src/styles/layout.css" />
+  <link rel="stylesheet" href="./src/styles/components.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="./" class="brand-link"><img src="./logo.png" alt="PalModManager" class="brand-logo" /><span data-i18n="nav.brand">PalModManager</span></a>
+      <ul class="nav-menu">
+        <li class="nav-item"><a href="./" data-i18n="nav.overview">Home</a></li>
+        <li class="nav-item"><a href="./mods" data-i18n="nav.mods">Mods</a></li>
+        <li class="nav-item"><a href="./tools" data-i18n="nav.tools">Tools</a></li>
+        <li class="nav-item"><a href="./themes" data-i18n="nav.themes">Themes</a></li>
+        <li class="nav-item"><a href="./guides" data-i18n="nav.guides">Guides</a></li>
+        <li class="nav-item"><a href="./changelog" data-i18n="nav.changelog">Changelog</a></li>
+        <li class="nav-item"><a href="./specs" data-i18n="nav.specs">Specs</a></li>
+      </ul>
+      <div class="nav-actions">
+        <select class="lang-select" aria-label="Select Language"><option value="en">EN</option><option value="es">ES</option><option value="pt">PT</option><option value="zh-CN">ZH</option><option value="ja">JA</option><option value="ko">KO</option></select>
+        <a href="https://github.com/olivo28/PalModManager/releases/latest" target="_blank" rel="noopener noreferrer" class="btn-white btn-white-sm" data-i18n="hero.btn_download">Download</a>
+        <button class="mobile-menu-btn" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro">
+      <div class="container">
+        <h1 data-i18n="mods_page.hero_title"></h1>
+        <p data-i18n="mods_page.hero_subtitle"></p>
+      </div>
+    </section>
+
+    <section class="section-block" style="padding-top:16px;">
+      <div class="container">
+        <div class="hairline-frame">
+          <div class="hairline-row-2">
+            <div class="bento-cell"><div class="cell-kicker">PAK</div><h3 data-i18n="mods_page.fmt_pak_title"></h3><p data-i18n="mods_page.fmt_pak_desc"></p></div>
+            <div class="bento-cell"><div class="cell-kicker">UE4SS</div><h3 data-i18n="mods_page.fmt_ue4ss_title"></h3><p data-i18n="mods_page.fmt_ue4ss_desc"></p></div>
+          </div>
+          <div class="hairline-row-3">
+            <div class="bento-cell"><div class="cell-kicker">PALSCHEMA</div><h3 data-i18n="mods_page.fmt_palschema_title"></h3><p data-i18n="mods_page.fmt_palschema_desc"></p></div>
+            <div class="bento-cell"><div class="cell-kicker">LOGICMODS</div><h3 data-i18n="mods_page.fmt_logic_title"></h3><p data-i18n="mods_page.fmt_logic_desc"></p></div>
+            <div class="bento-cell"><div class="cell-kicker">HYBRID</div><h3 data-i18n="mods_page.fmt_hybrid_title"></h3><p data-i18n="mods_page.fmt_hybrid_desc"></p></div>
+          </div>
+          <div class="hairline-row-2">
+            <div class="bento-cell"><div class="cell-kicker">ALTERMATIC</div><h3 data-i18n="mods_page.fmt_altermatic_title"></h3><p data-i18n="mods_page.fmt_altermatic_desc"></p></div>
+            <div class="bento-cell"><div class="cell-kicker">WORLDS</div><h3 data-i18n="mods_page.fmt_world_title"></h3><p data-i18n="mods_page.fmt_world_desc"></p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" style="padding-top:16px;">
+      <div class="container">
+        <div class="hairline-frame">
+          <div class="hairline-row-2">
+            <div class="bento-cell">
+              <h2 data-i18n="mods_page.profiles_title"></h2>
+              <p data-i18n="mods_page.profiles_desc"></p>
+              <h3 style="margin-top:8px;" data-i18n="mods_page.prof_manifest_title"></h3><p data-i18n="mods_page.prof_manifest_desc"></p>
+              <h3 style="margin-top:8px;" data-i18n="mods_page.prof_bak_title"></h3><p data-i18n="mods_page.prof_bak_desc"></p>
+            </div>
+            <div class="bento-cell">
+              <h2 data-i18n="mods_page.workshop_title"></h2>
+              <p data-i18n="mods_page.workshop_desc"></p>
+              <h3 style="margin-top:8px;" data-i18n="mods_page.ws_version_title"></h3><p data-i18n="mods_page.ws_version_desc"></p>
+              <h3 style="margin-top:8px;" data-i18n="mods_page.ws_rules_title"></h3><p data-i18n="mods_page.ws_rules_desc"></p>
+              <h3 style="margin-top:8px;" data-i18n="mods_page.ws_detach_title"></h3><p data-i18n="mods_page.ws_detach_desc"></p>
+            </div>
+          </div>
+          <div class="hairline-row-2">
+            <div class="bento-cell">
+              <h2 data-i18n="mods_page.fomod_title"></h2>
+              <p data-i18n="mods_page.fomod_desc"></p>
+              <h3 style="margin-top:8px;" data-i18n="mods_page.fomod_memory_title"></h3><p data-i18n="mods_page.fomod_memory_desc"></p>
+              <h3 style="margin-top:8px;" data-i18n="mods_page.fomod_deduce_title"></h3><p data-i18n="mods_page.fomod_deduce_desc"></p>
+              <h3 style="margin-top:8px;" data-i18n="mods_page.fomod_tri_title"></h3><p data-i18n="mods_page.fomod_tri_desc"></p>
+            </div>
+            <div class="bento-cell">
+              <h2 data-i18n="mods_page.config_title"></h2>
+              <p data-i18n="mods_page.config_desc"></p>
+              <h3 style="margin-top:8px;" data-i18n="mods_page.cfg_json_title"></h3><p data-i18n="mods_page.cfg_json_desc"></p>
+              <h3 style="margin-top:8px;" data-i18n="mods_page.cfg_kv_title"></h3><p data-i18n="mods_page.cfg_kv_desc"></p>
+              <h3 style="margin-top:8px;" data-i18n="mods_page.cfg_lua_title"></h3><p data-i18n="mods_page.cfg_lua_desc"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div><div class="footer-col-title" data-i18n="footer.creator"></div><p style="font-size:0.86rem;" data-i18n="footer.license"></p></div>
+      <div><div class="footer-col-title" data-i18n="nav.brand"></div><ul class="footer-list"><li><a href="./" data-i18n="nav.overview"></a></li><li><a href="./tools" data-i18n="nav.tools"></a></li><li><a href="./guides" data-i18n="nav.guides"></a></li><li><a href="./specs" data-i18n="nav.specs"></a></li></ul></div>
+      <div><div class="footer-col-title" data-i18n="footer.legal">Legal</div><ul class="footer-list"><li><a href="./legal#tos" data-i18n="legal_page.tos_nav">Terms of Service</a></li><li><a href="./legal#eula" data-i18n="legal_page.eula_nav">EULA</a></li><li><a href="./legal#license" data-i18n="legal_page.license_nav">License</a></li><li><a href="./legal#disclaimer" data-i18n="legal_page.disclaimer_nav">Disclaimer</a></li><li><a href="./legal#credits" data-i18n="legal_page.credits_nav">Credits</a></li></ul></div>
+      <div><div class="footer-col-title" data-i18n="footer.community"></div><ul class="footer-list"><li><a href="https://github.com/olivo28/PalModManager" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://www.nexusmods.com/palworld/mods/4549" target="_blank" rel="noopener noreferrer">Nexus Mods</a></li><li><a href="https://discord.gg/AHTDAUwm77" target="_blank" rel="noopener noreferrer">Discord</a></li><li><a href="https://ko-fi.com/olivo28" target="_blank" rel="noopener noreferrer">Ko-fi</a></li></ul></div>
+    </div>
+  </footer>
+  <script type="module" src="./src/scripts/nav.ts"></script>
+</body>
+</html>

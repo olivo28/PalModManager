@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PalModManager — Palworld Mod Organizer</title>
+  <meta name="description" content="Install, organize, and protect your Palworld mods without breaking your game. Instant profiles, Crash Doctor, Save Doctor, PAK Tweaker, and Theme Studio for Windows, Linux, and macOS." />
+  <meta name="theme-color" content="#050505" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <link rel="canonical" href="https://olivo28.github.io/PalModManager/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PalModManager" />
+  <meta property="og:title" content="PalModManager — Palworld Mod Organizer" />
+  <meta property="og:description" content="Switch mod lists in an instant, keep your settings when updating, and spot which mod caused a crash in seconds." />
+  <meta property="og:url" content="https://olivo28.github.io/PalModManager/" />
+  <meta property="og:image" content="https://olivo28.github.io/PalModManager/logo.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PalModManager — Palworld Mod Organizer" />
+  <meta name="twitter:description" content="Switch mod lists in an instant, keep your settings when updating, and spot which mod caused a crash in seconds." />
+  <meta name="twitter:image" content="https://olivo28.github.io/PalModManager/logo.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PalModManager",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows, Linux, macOS",
+    "softwareVersion": "1.7.4",
+    "url": "https://olivo28.github.io/PalModManager/",
+    "author": { "@type": "Person", "name": "Olivo28" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/styles/tokens.css" />
+  <link rel="stylesheet" href="./src/styles/base.css" />
+  <link rel="stylesheet" href="./src/styles/layout.css" />
+  <link rel="stylesheet" href="./src/styles/components.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="./" class="brand-link">
+        <img src="./logo.png" alt="PalModManager" class="brand-logo" />
+        <span data-i18n="nav.brand">PalModManager</span>
+      </a>
+      <ul class="nav-menu">
+        <li class="nav-item"><a href="./" data-i18n="nav.overview">Home</a></li>
+        <li class="nav-item"><a href="./mods" data-i18n="nav.mods">Mods</a></li>
+        <li class="nav-item"><a href="./tools" data-i18n="nav.tools">Tools</a></li>
+        <li class="nav-item"><a href="./themes" data-i18n="nav.themes">Themes</a></li>
+        <li class="nav-item"><a href="./guides" data-i18n="nav.guides">Guides</a></li>
+        <li class="nav-item"><a href="./changelog" data-i18n="nav.changelog">Changelog</a></li>
+        <li class="nav-item"><a href="./specs" data-i18n="nav.specs">Specs</a></li>
+      </ul>
+      <div class="nav-actions">
+        <select class="lang-select" aria-label="Select Language">
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+          <option value="pt">PT</option>
+          <option value="zh-CN">ZH</option>
+          <option value="ja">JA</option>
+          <option value="ko">KO</option>
+        </select>
+        <a href="https://github.com/olivo28/PalModManager/releases/latest" target="_blank" rel="noopener noreferrer" class="btn-white btn-white-sm" data-i18n="hero.btn_download">Download</a>
+        <button class="mobile-menu-btn" type="button" aria-label="Toggle navigation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-mono">
+      <div class="container">
+        <div class="eyebrow-mono">
+          <span class="eyebrow-dot"></span>
+          <span data-i18n="status.badge">v1.7.4 Available • Windows, Linux &amp; macOS</span>
+        </div>
+        <h1 data-i18n="hero.title">Install, organize, and protect your Palworld mods without breaking your game.</h1>
+        <p class="hero-sub" data-i18n="hero.subtitle">
+          Switch mod lists in an instant, keep your settings when updating, and spot which mod caused a crash in seconds.
+        </p>
+
+        <div class="hero-actions">
+          <div class="download-hub">
+            <button class="btn-white download-main-btn" type="button" aria-haspopup="true" aria-expanded="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="hero.btn_download">Download PalModManager</span>
+            </button>
+            <div class="download-dropdown" role="menu">
+              <a href="https://github.com/olivo28/PalModManager/releases/latest" target="_blank" rel="noopener noreferrer" class="download-option">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;color:var(--text-secondary);"><path d="M3 5.5L10.5 4.5V11.5H3V5.5ZM11.5 4.35L21 3V11.5H11.5V4.35ZM3 12.5H10.5V19.5L3 18.5V12.5ZM11.5 12.5H21V21L11.5 19.65V12.5Z"/></svg>
+                <div><div class="download-option-title" data-i18n="hero.dl_win_setup"></div><div class="download-option-desc" data-i18n="hero.dl_win_setup_sub"></div></div>
+              </a>
+              <a href="https://github.com/olivo28/PalModManager/releases/latest" target="_blank" rel="noopener noreferrer" class="download-option">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;color:var(--text-secondary);"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                <div><div class="download-option-title" data-i18n="hero.dl_win_portable"></div><div class="download-option-desc" data-i18n="hero.dl_win_portable_sub"></div></div>
+              </a>
+              <a href="https://github.com/olivo28/PalModManager/releases/latest" target="_blank" rel="noopener noreferrer" class="download-option">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;color:var(--text-secondary);"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                <div><div class="download-option-title" data-i18n="hero.dl_linux"></div><div class="download-option-desc" data-i18n="hero.dl_linux_sub"></div></div>
+              </a>
+              <a href="https://github.com/olivo28/PalModManager/releases/latest" target="_blank" rel="noopener noreferrer" class="download-option">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;color:var(--text-secondary);"><rect width="18" height="12" x="3" y="4" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+                <div><div class="download-option-title" data-i18n="hero.dl_macos"></div><div class="download-option-desc" data-i18n="hero.dl_macos_sub"></div></div>
+              </a>
+            </div>
+          </div>
+
+          <a href="https://github.com/olivo28/PalModManager" target="_blank" rel="noopener noreferrer" class="btn-hairline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            <span data-i18n="hero.btn_github">View on GitHub</span>
+          </a>
+          <a href="https://discord.gg/AHTDAUwm77" target="_blank" rel="noopener noreferrer" class="btn-hairline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.93-1.51.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.27 18.27 0 0 0-5.4 0c-.16-.39-.41-.88-.62-1.26a.07.07 0 0 0-.08-.04A19.74 19.74 0 0 0 3.67 4.37a.06.06 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.05 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-2a.07.07 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.89.07.07 0 0 1-.01-.12c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.29a.07.07 0 0 1-.01.12c-.6.35-1.22.65-1.87.89a.07.07 0 0 0-.04.1c.36.7.77 1.37 1.23 2a.08.08 0 0 0 .08.03 19.83 19.83 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/></svg>
+            <span data-i18n="hero.btn_discord">Discord Community</span>
+          </a>
+          <a href="https://www.nexusmods.com/palworld/mods/4549" target="_blank" rel="noopener noreferrer" class="btn-hairline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+            <span data-i18n="hero.btn_nexus">Nexus Mods Page</span>
+          </a>
+        </div>
+
+        <div class="hero-meta-strip">
+          <span>v1.7.4</span>
+          <span class="hero-meta-sep">/</span>
+          <span>Windows &middot; Linux &middot; macOS</span>
+          <span class="hero-meta-sep">/</span>
+          <span>Open Source &middot; 6 Languages</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" style="padding-top:0;">
+      <div class="container">
+        <div class="hairline-frame">
+          <div class="hairline-row-21">
+            <div class="bento-cell">
+              <div>
+                <div class="cell-top-row">
+                  <span class="cell-icon-box"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></span>
+                  <div class="cell-kicker">01 / PROFILES</div>
+                </div>
+                <h2 style="margin-top:8px;" data-i18n="features.card1_title">Profiles that switch in an instant</h2>
+                <p style="margin-top:10px;max-width:56ch;" data-i18n="features.card1_desc"></p>
+              </div>
+              <div class="cell-mono-strip">
+                <span>Solo</span>
+                <span style="color:var(--text-muted);">&harr;</span>
+                <span>Co-op</span>
+                <span style="color:var(--text-muted);">&harr;</span>
+                <span>Vanilla</span>
+              </div>
+            </div>
+            <div class="bento-cell">
+              <div>
+                <div class="cell-top-row">
+                  <span class="cell-icon-box"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+                  <div class="cell-kicker">02 / CRASH DOCTOR</div>
+                </div>
+                <h3 style="margin-top:8px;" data-i18n="features.card2_title"></h3>
+                <p style="margin-top:10px;" data-i18n="features.card2_desc"></p>
+              </div>
+              <a href="./tools" class="cell-link">
+                <span data-i18n="nav.tools">Tools</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="hairline-row-3">
+            <div class="bento-cell">
+              <div>
+                <div class="cell-top-row">
+                  <span class="cell-icon-box"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                  <div class="cell-kicker">03 / SAVE DOCTOR</div>
+                </div>
+                <h3 style="margin-top:8px;" data-i18n="features.card3_title"></h3>
+                <p style="margin-top:10px;" data-i18n="features.card3_desc"></p>
+              </div>
+            </div>
+            <div class="bento-cell">
+              <div>
+                <div class="cell-top-row">
+                  <span class="cell-icon-box"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+                  <div class="cell-kicker">04 / EDITOR &amp; DOCX</div>
+                </div>
+                <h3 style="margin-top:8px;" data-i18n="features.card4_title"></h3>
+                <p style="margin-top:10px;" data-i18n="features.card4_desc"></p>
+              </div>
+            </div>
+            <div class="bento-cell">
+              <div>
+                <div class="cell-top-row">
+                  <span class="cell-icon-box"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></span>
+                  <div class="cell-kicker">05 / SAFE UPDATES</div>
+                </div>
+                <h3 style="margin-top:8px;" data-i18n="features.card5_title"></h3>
+                <p style="margin-top:10px;" data-i18n="features.card5_desc"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="hairline-row-12">
+            <div class="bento-cell">
+              <div>
+                <div class="cell-top-row">
+                  <span class="cell-icon-box"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></span>
+                  <div class="cell-kicker">06 / THEME STUDIO</div>
+                </div>
+                <h3 style="margin-top:8px;" data-i18n="features.card6_title"></h3>
+                <p style="margin-top:10px;" data-i18n="features.card6_desc"></p>
+              </div>
+              <a href="./themes" class="cell-link">
+                <span data-i18n="nav.themes">Themes</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+            </div>
+            <div class="bento-cell">
+              <div>
+                <div class="cell-top-row">
+                  <span class="cell-icon-box"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></span>
+                  <div class="cell-kicker">07 / FORMATS</div>
+                </div>
+                <h3 style="margin-top:8px;" data-i18n="mods_page.formats_title"></h3>
+                <p style="margin-top:10px;" data-i18n="mods_page.formats_desc"></p>
+              </div>
+              <div class="types-pills">
+                <span class="mono-pill"><span class="pill-dot" style="background:var(--type-pak);"></span>PAK</span>
+                <span class="mono-pill"><span class="pill-dot" style="background:var(--type-ue4ss);"></span>UE4SS</span>
+                <span class="mono-pill"><span class="pill-dot" style="background:var(--type-palschema);"></span>PalSchema</span>
+                <span class="mono-pill"><span class="pill-dot" style="background:var(--type-logic);"></span>LogicMods</span>
+                <span class="mono-pill"><span class="pill-dot" style="background:var(--type-hybrid);"></span>Hybrid</span>
+                <span class="mono-pill"><span class="pill-dot" style="background:var(--brand-amber);"></span>Altermatic</span>
+                <span class="mono-pill"><span class="pill-dot" style="background:var(--status-green);"></span>SaveGames</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="container">
+        <h2 style="margin-bottom:24px;" data-i18n="comparison.title">How PalModManager compares</h2>
+        <div class="table-hairline">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th data-i18n="comparison.col_feature"></th>
+                <th data-i18n="comparison.col_pmm"></th>
+                <th data-i18n="comparison.col_vortex"></th>
+                <th data-i18n="comparison.col_manual"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td data-i18n="comparison.row1"></td><td class="pmm-col"><span class="cmp-check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="comparison.val_native"></span></span></td><td data-i18n="comparison.val_limited"></td><td data-i18n="comparison.val_none"></td></tr>
+              <tr><td data-i18n="comparison.row2"></td><td class="pmm-col"><span class="cmp-check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="comparison.val_native"></span></span></td><td data-i18n="comparison.val_none"></td><td data-i18n="comparison.val_none"></td></tr>
+              <tr><td data-i18n="comparison.row3"></td><td class="pmm-col"><span class="cmp-check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="comparison.val_native"></span></span></td><td data-i18n="comparison.val_none"></td><td data-i18n="comparison.val_none"></td></tr>
+              <tr><td data-i18n="comparison.row4"></td><td class="pmm-col"><span class="cmp-check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="comparison.val_native"></span></span></td><td data-i18n="comparison.val_none"></td><td data-i18n="comparison.val_none"></td></tr>
+              <tr><td data-i18n="comparison.row5"></td><td class="pmm-col"><span class="cmp-check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="comparison.val_native"></span></span></td><td data-i18n="comparison.val_none"></td><td data-i18n="comparison.val_none"></td></tr>
+              <tr><td data-i18n="comparison.row6"></td><td class="pmm-col"><span class="cmp-check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="comparison.val_native"></span></span></td><td data-i18n="comparison.val_limited"></td><td data-i18n="comparison.val_none"></td></tr>
+              <tr><td data-i18n="comparison.row7"></td><td class="pmm-col"><span class="cmp-check"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="comparison.val_native"></span></span></td><td data-i18n="comparison.val_limited"></td><td data-i18n="comparison.val_limited"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="bridge-band">
+      <div class="container bridge-inner">
+        <div>
+          <h3 data-i18n="specs_bridge.title">Developer or curious about what's under the hood?</h3>
+          <p style="margin-top:4px;font-size:0.92rem;" data-i18n="specs_bridge.desc"></p>
+        </div>
+        <a href="./specs" class="btn-hairline" data-i18n="specs_bridge.btn">View Technical Specs</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div><div class="footer-col-title" data-i18n="footer.creator"></div><p style="font-size:0.86rem;" data-i18n="footer.license"></p></div>
+      <div><div class="footer-col-title" data-i18n="nav.brand"></div><ul class="footer-list"><li><a href="./mods" data-i18n="nav.mods"></a></li><li><a href="./tools" data-i18n="nav.tools"></a></li><li><a href="./guides" data-i18n="nav.guides"></a></li><li><a href="./specs" data-i18n="nav.specs"></a></li></ul></div>
+      <div><div class="footer-col-title" data-i18n="footer.legal">Legal</div><ul class="footer-list"><li><a href="./legal#tos" data-i18n="legal_page.tos_nav">Terms of Service</a></li><li><a href="./legal#eula" data-i18n="legal_page.eula_nav">EULA</a></li><li><a href="./legal#license" data-i18n="legal_page.license_nav">License</a></li><li><a href="./legal#disclaimer" data-i18n="legal_page.disclaimer_nav">Disclaimer</a></li><li><a href="./legal#credits" data-i18n="legal_page.credits_nav">Credits</a></li></ul></div>
+      <div><div class="footer-col-title" data-i18n="footer.community"></div><ul class="footer-list"><li><a href="https://github.com/olivo28/PalModManager" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://www.nexusmods.com/palworld/mods/4549" target="_blank" rel="noopener noreferrer">Nexus Mods</a></li><li><a href="https://discord.gg/AHTDAUwm77" target="_blank" rel="noopener noreferrer">Discord</a></li><li><a href="https://ko-fi.com/olivo28" target="_blank" rel="noopener noreferrer">Ko-fi</a></li></ul></div>
+    </div>
+  </footer>
+  <script type="module" src="./src/scripts/nav.ts"></script>
+</body>
+</html>

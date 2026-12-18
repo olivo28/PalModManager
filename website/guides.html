@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PalModManager — Guides</title>
+  <meta name="description" content="Step-by-step Palworld modding guides for Steam Deck, Linux, Safe World Saves, and creating compatible PAK/UE4SS mods with PalModManager." />
+  <meta name="theme-color" content="#050505" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <link rel="canonical" href="https://olivo28.github.io/PalModManager/guides" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PalModManager" />
+  <meta property="og:title" content="PalModManager — Guides" />
+  <meta property="og:description" content="Steam Deck, Linux, SaveGame safety, and mod packaging guides for PalModManager." />
+  <meta property="og:url" content="https://olivo28.github.io/PalModManager/guides" />
+  <meta property="og:image" content="https://olivo28.github.io/PalModManager/logo.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/styles/tokens.css" />
+  <link rel="stylesheet" href="./src/styles/base.css" />
+  <link rel="stylesheet" href="./src/styles/layout.css" />
+  <link rel="stylesheet" href="./src/styles/components.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="./" class="brand-link"><img src="./logo.png" alt="PalModManager" class="brand-logo" /><span data-i18n="nav.brand">PalModManager</span></a>
+      <ul class="nav-menu">
+        <li class="nav-item"><a href="./" data-i18n="nav.overview">Home</a></li>
+        <li class="nav-item"><a href="./mods" data-i18n="nav.mods">Mods</a></li>
+        <li class="nav-item"><a href="./tools" data-i18n="nav.tools">Tools</a></li>
+        <li class="nav-item"><a href="./themes" data-i18n="nav.themes">Themes</a></li>
+        <li class="nav-item"><a href="./guides" data-i18n="nav.guides">Guides</a></li>
+        <li class="nav-item"><a href="./changelog" data-i18n="nav.changelog">Changelog</a></li>
+        <li class="nav-item"><a href="./specs" data-i18n="nav.specs">Specs</a></li>
+      </ul>
+      <div class="nav-actions">
+        <select class="lang-select" aria-label="Select Language"><option value="en">EN</option><option value="es">ES</option><option value="pt">PT</option><option value="zh-CN">ZH</option><option value="ja">JA</option><option value="ko">KO</option></select>
+        <a href="https://github.com/olivo28/PalModManager/releases/latest" target="_blank" rel="noopener noreferrer" class="btn-white btn-white-sm" data-i18n="hero.btn_download">Download</a>
+        <button class="mobile-menu-btn" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro">
+      <div class="container">
+        <h1 data-i18n="guides_page.hero_title"></h1>
+        <p data-i18n="guides_page.hero_subtitle"></p>
+      </div>
+    </section>
+
+    <section class="section-block" style="padding-top:16px;">
+      <div class="container">
+        <div class="tabs-bar" role="tablist" aria-label="Platform guides">
+          <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-deck">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15" cy="11" r="1"/><circle cx="17" cy="13" r="1"/></svg>
+            <span data-i18n="guides_page.deck_title"></span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-linux">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span data-i18n="guides_page.linux_title"></span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-saves">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            <span data-i18n="guides_page.saves_title"></span>
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-packer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            <span data-i18n="guides_page.packer_title"></span>
+          </button>
+        </div>
+
+        <div class="hairline-frame">
+          <div class="bento-cell">
+            <div id="panel-deck" role="tabpanel">
+              <h2 data-i18n="guides_page.deck_title"></h2>
+              <p style="margin-top:8px;" data-i18n="guides_page.deck_desc"></p>
+              <ol class="cl-list" style="margin-top:16px;">
+                <li data-i18n="guides_page.deck_step1"></li>
+                <li data-i18n="guides_page.deck_step2"></li>
+                <li class="mono" style="font-size:0.86rem;" data-i18n="guides_page.deck_step3"></li>
+              </ol>
+            </div>
+            <div id="panel-linux" role="tabpanel" hidden>
+              <h2 data-i18n="guides_page.linux_title"></h2>
+              <p style="margin-top:8px;" data-i18n="guides_page.linux_desc"></p>
+              <p style="margin-top:14px;color:var(--text-primary);" data-i18n="guides_page.linux_note"></p>
+            </div>
+            <div id="panel-saves" role="tabpanel" hidden>
+              <h2 data-i18n="guides_page.saves_title"></h2>
+              <p style="margin-top:8px;" data-i18n="guides_page.saves_desc"></p>
+              <ol class="cl-list" style="margin-top:16px;">
+                <li data-i18n="guides_page.saves_step1"></li>
+                <li data-i18n="guides_page.saves_step2"></li>
+                <li data-i18n="guides_page.saves_step3"></li>
+              </ol>
+            </div>
+            <div id="panel-packer" role="tabpanel" hidden>
+              <h2 data-i18n="guides_page.packer_title"></h2>
+              <p style="margin-top:8px;" data-i18n="guides_page.packer_desc"></p>
+              <ol class="cl-list" style="margin-top:16px;">
+                <li data-i18n="guides_page.packer_step1"></li>
+                <li data-i18n="guides_page.packer_step2"></li>
+                <li data-i18n="guides_page.packer_step3"></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div><div class="footer-col-title" data-i18n="footer.creator"></div><p style="font-size:0.86rem;" data-i18n="footer.license"></p></div>
+      <div><div class="footer-col-title" data-i18n="nav.brand"></div><ul class="footer-list"><li><a href="./" data-i18n="nav.overview"></a></li><li><a href="./mods" data-i18n="nav.mods"></a></li><li><a href="./tools" data-i18n="nav.tools"></a></li><li><a href="./specs" data-i18n="nav.specs"></a></li></ul></div>
+      <div><div class="footer-col-title" data-i18n="footer.legal">Legal</div><ul class="footer-list"><li><a href="./legal#tos" data-i18n="legal_page.tos_nav">Terms of Service</a></li><li><a href="./legal#eula" data-i18n="legal_page.eula_nav">EULA</a></li><li><a href="./legal#license" data-i18n="legal_page.license_nav">License</a></li><li><a href="./legal#disclaimer" data-i18n="legal_page.disclaimer_nav">Disclaimer</a></li><li><a href="./legal#credits" data-i18n="legal_page.credits_nav">Credits</a></li></ul></div>
+      <div><div class="footer-col-title" data-i18n="footer.community"></div><ul class="footer-list"><li><a href="https://github.com/olivo28/PalModManager" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://www.nexusmods.com/palworld/mods/4549" target="_blank" rel="noopener noreferrer">Nexus Mods</a></li><li><a href="https://discord.gg/AHTDAUwm77" target="_blank" rel="noopener noreferrer">Discord</a></li><li><a href="https://ko-fi.com/olivo28" target="_blank" rel="noopener noreferrer">Ko-fi</a></li></ul></div>
+    </div>
+  </footer>
+  <script type="module" src="./src/scripts/nav.ts"></script>
+</body>
+</html>
