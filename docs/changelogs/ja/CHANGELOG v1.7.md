@@ -2,6 +2,32 @@
 
 このプロジェクトの重要な変更点はすべてこのファイルに記録されます。
 
+## [1.7.4] - 2026-12-17
+
+### Added
+- **ネイティブ自動アップデータ**: GitHub Releases 経由のクロスプラットフォーム更新とリアルタイム進捗表示に対応。
+- **アプリ内更新履歴ビューア**: 6 言語対応・検索・フィルター付きのリリースノート閲覧モーダルを追加。
+- **スマートセーブ・ワールド導入**: `Level.sav` を自動認識し、32 桁 Hex スロット分離と上書き前バックアップを実行。
+- **エディタ `.docx` プレビュー・固定検索・可変パネル**: 読み取り専用 `.docx` プレビュー、外部アプリ起動、固定検索バー、リサイザーを追加。
+- **公式サイト刷新 & GitHub Pages 対応**: スワイプ SPA 遷移、`.html` なし URL、Theme Studio、技術仕様、法的情報ページ、6 言語対応を実装。
+
+### Changed
+- **差分プロファイル切り替え (Zero-IO)**: 共有 Mod をディスク上で書き換えずに高速切り替え。
+- **Xbox Game Pass 起動 & マルチドライブ検出**: 5 段階 WinGDK 起動フォールバックと `.GamingRoot` / `ModifiableWindowsApps` 検出を追加。
+- **エディタ & ダンプ同期の改善**: Mod 用フォルダアイコン・文書アイコンを整備し、`libraryfolders.vdf` からの Steam 自動検出に対応。
+- **Linux Wayland / Mesa EGL / DMA-BUF 対策**: AppImage の競合ライブラリを除外し、Nvidia/Wayland で `WEBKIT_DISABLE_DMABUF_RENDERER=1` を適用。
+- **セキュリティ強化**: パストラバーサル (`..`) 遮断、OAuth トークンマスク、HTML プレビュー無害化を実装。
+
+### Fixed
+- **プロファイル切り替え時の Mod 消失 (`switch_profile`)**: 空プロファイル切り替え前の強制バックアップと `.pmm.json` 正規 ID 照合を実装。
+- **3 層ハイブリッドルーティング & PalSchema 検出 ("Palvolve")**: UE4SS `dlls/`・`Scripts/` 保持と `PalSchema/mods/<folder>` 動的検出を追加。
+- **FOMOD 複数ステップ `Recommended`・`SelectAtMostOne`・UI 翻訳**: ステップ別キーで推奨選択を保持し、解除可能なチェックボックス化と 6 言語化を実施。
+- **Nexus `nxm://` サムネイル & キャンセル誤通知**: 導入モーダルへの画像引き継ぎとキャンセル時の誤トーストを修正。
+- **Pak 無効誤判定 & `source_zip` 整合性**: 更新・ライブラリ導入時の `source_zip` 保持を修正。
+- **複合 Mod 付属 Pak ルーティング ("Pal Work Priority")**: UE4SS のみ指定された場合の付属 `.pak` を `LogicMods/` へ正しく配置。
+
+---
+
 ## [1.7.3] - 2026-10-10
 
 ### Added
@@ -129,4 +155,4 @@
 ポータブル版（インストール不要）または通常インストーラー版のいずれかを選択できます：
 
 *   **ポータブル版 (Portable):** `palmodmanager.exe` をダウンロードしてください。任意のフォルダに置いてインストールなしで直接起動できます。
-*   **インストーラー版 (Setup Wizard):** `PalModManager_1.7.3_x64-setup.exe` をダウンロードし、セットアップウィザードに従ってインストールしてください。
+*   **インストーラー版 (Setup Wizard):** `PalModManager_1.7.4_x64-setup.exe` をダウンロードし、セットアップウィザードに従ってインストールしてください。

@@ -2,6 +2,32 @@
 
 Todos los cambios notables realizados en este proyecto se documentarán en este archivo.
 
+## [1.7.4] - 2026-12-17
+
+### Added
+- **Auto-Actualizador Nativo**: Actualizaciones multiplataforma desde GitHub Releases con progreso en vivo e indicador en la barra lateral.
+- **Visor Integrado de Cambios**: Notas de versión con búsqueda, filtros y soporte completo en 6 idiomas desde la barra lateral y Acerca de.
+- **Instalador Inteligente de Mundos (`SaveGame`)**: Detecta archivos `Level.sav`, crea ranuras aisladas de 32 caracteres y respalda mundos antes de sobrescribir.
+- **Visor `.docx`, Buscador Fijo y Paneles Redimensionables en el Editor**: Vista previa Markdown segura de `.docx`, apertura externa, buscador fijo y divisores arrastrables.
+- **Nuevo Portal Web y GitHub Pages**: Sitio SPA de alto contraste con URLs limpias, Theme Studio, especificaciones técnicas, sección legal y 6 idiomas.
+
+### Changed
+- **Cambio Diferencial de Perfiles (Zero-IO)**: Mantiene intactos en disco los mods compartidos al cambiar de perfil para transiciones instantáneas.
+- **Lanzamiento Xbox Game Pass y Detección Multi-Unidad**: Cascada de inicio WinGDK de 5 niveles y detección ampliada de `.GamingRoot` / `ModifiableWindowsApps`.
+- **Pulido del Editor y Dumps UE4SS**: Iconos de carpeta en mods, iconos de documento para `.txt`/`.docx` y detección automática de librerías Steam.
+- **Blindaje Linux Wayland, Mesa EGL y DMA-BUF**: Excluye librerías gráficas conflictivas en AppImage y activa `WEBKIT_DISABLE_DMABUF_RENDERER=1` en Nvidia/Wayland.
+- **Seguridad Reforzada**: Bloquea path traversal (`..`), oculta credenciales OAuth en logs y sanitiza vistas HTML.
+
+### Fixed
+- **Pérdida de Mods al Cambiar de Perfil (`switch_profile`)**: Evita borrar mods activos sin respaldo al pasar a un perfil vacío y resuelve IDs `.pmm.json`.
+- **Ruteo Multi-Híbrido y PalSchema ("Palvolve")**: Preserva subcarpetas `dlls/` y `Scripts/` de UE4SS y detecta `PalSchema/mods/<carpeta>` dinámicamente.
+- **FOMOD Multi-Paso `Recommended`, `SelectAtMostOne` e i18n**: Conserva opciones `Recommended` entre pasos, permite desmarcar `SelectAtMostOne` y traduce la UI del asistente.
+- **Miniatura `nxm://` y Toast Falso al Cancelar**: Pasa la portada del mod al instalador `nxm://` y corrige el aviso falso de éxito al cancelar.
+- **Detección Falsa de PAK Obsoletos y `source_zip`**: Conserva `source_zip` al actualizar o instalar desde biblioteca.
+- **PAKs Complementarios en Mods Híbridos ("Pal Work Priority")**: Rutea `.pak` complementarios a `LogicMods/` cuando el manifiesto solo declara UE4SS.
+
+---
+
 ## [1.7.3] - 2026-10-10
 
 ### Added
@@ -157,4 +183,4 @@ Todos los cambios notables realizados en este proyecto se documentarán en este 
 Puedes elegir entre la versión portable o el instalador completo:
 
 *   **Versión Portable:** Descarga `palmodmanager.exe`. Puedes colocarlo en cualquier carpeta y ejecutarlo directamente sin instalación.
-*   **Versión con Instalador:** Descarga `PalModManager_1.7.3_x64-setup.exe` y sigue el asistente de instalación para instalar la aplicación en tu sistema.
+*   **Versión con Instalador:** Descarga `PalModManager_1.7.4_x64-setup.exe` y sigue el asistente de instalación para instalar la aplicación en tu sistema.

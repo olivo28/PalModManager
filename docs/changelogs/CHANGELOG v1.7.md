@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.4] - 2026-12-17
+
+### Added
+- **Native Auto-Updater**: Cross-platform updates via GitHub Releases with live progress and a sidebar update indicator.
+- **In-App Changelog Viewer**: Filterable, searchable release notes in 6 languages accessible from the sidebar and About dialog.
+- **Smart SaveGame & World Installer**: Auto-detects `Level.sav` world archives with isolated 32-char Hex slots and pre-overwrite backups.
+- **Editor `.docx` Viewer, Sticky Search & Resizable Panels**: Safe read-only `.docx` preview, 1-click external open, sticky file filter, and draggable panel dividers.
+- **Redesigned Website & GitHub Pages Portal**: High-contrast SPA portal with clean URLs, Theme Studio, technical specs, legal/credits page, and 6-language support.
+
+### Changed
+- **Delta Profile Switching (Zero-IO)**: Keeps shared mods untouched on disk when switching profiles for near-instant transitions.
+- **Xbox Game Pass Launch & Multi-Drive Detection**: 5-tier WinGDK launch fallback and expanded `.GamingRoot` / `ModifiableWindowsApps` drive detection.
+- **Editor & Dump Sync Polish**: Folder icons for mods, document icons for text/`.docx` files, and automatic Steam library detection for UE4SS dumps.
+- **Linux Wayland, Mesa EGL & DMA-BUF Hardening**: Excludes conflicting AppImage graphics libs and sets `WEBKIT_DISABLE_DMABUF_RENDERER=1` on Nvidia/Wayland.
+- **Security Hardening**: Blocks path traversal (`..`) in profile/vault operations, redacts OAuth tokens in logs, and sanitizes HTML previews.
+
+### Fixed
+- **Profile Switching Mod Loss (`switch_profile`)**: Prevents active mods from being wiped without backup when switching to empty profiles and resolves `.pmm.json` sidecar IDs.
+- **Multi-Hybrid Routing & PalSchema Discovery ("Palvolve")**: Preserves UE4SS `dlls/` and `Scripts/` subfolders and discovers `PalSchema/mods/<folder>` dynamically.
+- **FOMOD Multi-Step `Recommended`, `SelectAtMostOne` & i18n**: Preserves `Recommended` choices across steps, allows unchecking `SelectAtMostOne` groups, and translates wizard UI.
+- **Nexus `nxm://` Thumbnail & Cancel Toast**: Forwards mod cover images on `nxm://` installs and fixes the false success toast when cancelling.
+- **Stale PAK Detection & `source_zip` Consistency**: Preserves `source_zip` metadata across updates and library installs so PAK mods aren't falsely marked stale.
+- **Hybrid Workshop Companion PAK Routing ("Pal Work Priority")**: Sweeps and routes companion `.pak` files in `LogicMods/` when workshop rules only declare UE4SS.
+
+---
+
 ## [1.7.3] - 2026-10-10
 
 ### Added
@@ -159,4 +185,4 @@ Need help, want to report a bug, or suggest a new feature? Join our official Dis
 You can choose between the portable version or the full installer:
 
 *   **Portable Version:** Download `palmodmanager.exe`. You can place it in any folder and run it directly without installation.
-*   **Installer Version:** Download `PalModManager_1.7.3_x64-setup.exe` and follow the setup wizard to install the application on your system.
+*   **Installer Version:** Download `PalModManager_1.7.4_x64-setup.exe` and follow the setup wizard to install the application on your system.

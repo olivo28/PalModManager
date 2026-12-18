@@ -2,6 +2,32 @@
 
 本项目的所有重要更改均会记录在此文件中。
 
+## [1.7.4] - 2026-12-17
+
+### Added
+- **原生应用内自动更新**：支持从 GitHub Releases 跨平台自动更新，带实时进度与侧边栏更新提示。
+- **应用内更新日志查看器**：支持 6 种语言、实时搜索与分类筛选的更新日志窗口。
+- **智能存档与世界安装器**：自动识别 `Level.sav` 世界压缩包，生成 32 位独立槽位并在覆盖前自动备份。
+- **编辑器 `.docx` 预览、吸顶搜索与可调分栏**：支持安全的 `.docx` 只读预览、一键外部打开、吸顶文件过滤及可拖拽分栏。
+- **全新官方网站与 GitHub Pages 门户**：支持滑动 SPA 切换、无 `.html` 路径、Theme Studio、技术规格、法律声明页及 6 国语言。
+
+### Changed
+- **增量配置切换（Zero-IO）**：切换方案时共享 Mod 保持原样不写入磁盘，秒级完成切换。
+- **Xbox Game Pass 启动与多盘符检测**：新增 5 级 WinGDK 启动回退链与 `.GamingRoot` / `ModifiableWindowsApps` 探测。
+- **编辑器与 Dump 同步优化**：Mod 节点改用文件夹图标，文档改用专用图标，并自动从 `libraryfolders.vdf` 解析 Steam 路径。
+- **Linux Wayland、Mesa EGL 与 DMA-BUF 加固**：排除 AppImage 冲突图形库并在 Nvidia/Wayland 下自动启用 `WEBKIT_DISABLE_DMABUF_RENDERER=1`。
+- **安全加固**：拦截路径穿越 (`..`)，日志自动脱敏 OAuth 凭证并转义 HTML 预览。
+
+### Fixed
+- **切换配置丢失激活 Mod (`switch_profile`)**：切换至空配置前强制备份并修复 `.pmm.json` ID 匹配。
+- **复合 Mod 路由与 PalSchema 识别 ("Palvolve")**：保留 UE4SS `dlls/` 与 `Scripts/` 子目录并动态识别 `PalSchema/mods/<目录>`。
+- **FOMOD 多步骤 `Recommended`、`SelectAtMostOne` 与本地化**：按步骤保留推荐选项、支持取消 `SelectAtMostOne` 勾选并翻译向导界面。
+- **Nexus `nxm://` 封面透传与取消误报**：透传 `modPictureUrl` 至安装弹窗并修复取消时误弹成功提示。
+- **Pak 误判失效与 `source_zip` 一致性**：在更新与库安装中保留 `source_zip`，防止正常 Mod 被误标为过期。
+- **混合 Mod 伴生 Pak 路由 ("Pal Work Priority")**：当规则仅声明 UE4SS 时自动将伴生 `.pak` 部署至 `LogicMods/`。
+
+---
+
 ## [1.7.3] - 2026-10-10
 
 ### Added
@@ -137,4 +163,4 @@
 您可以选择免安装便携版或完整安装包：
 
 *   **便携版 (Portable)：** 下载 `palmodmanager.exe`。您可以将其放置在任意文件夹中，无需安装直接双击运行。
-*   **安装版 (Setup Wizard)：** 下载 `PalModManager_1.7.3_x64-setup.exe` 并按照向导指引将软件安装至您的计算机中。
+*   **安装版 (Setup Wizard)：** 下载 `PalModManager_1.7.4_x64-setup.exe` 并按照向导指引将软件安装至您的计算机中。

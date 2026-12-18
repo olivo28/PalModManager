@@ -2,6 +2,32 @@
 
 이 프로젝트의 모든 주요 변경 사항은 이 문서에 기록됩니다.
 
+## [1.7.4] - 2026-12-17
+
+### Added
+- **네이티브 자동 업데이터**: GitHub Releases 기반 크로스 플랫폼 업데이트 및 실시간 진행률 표시 지원.
+- **인앱 변경 이력 뷰어**: 사이드바와 About 창에서 6개 언어로 검색·필터링할 수 있는 릴리스 노트 뷰어 추가.
+- **스마트 세이브·월드 설치기**: `Level.sav` 월드를 자동 감지해 32자리 Hex 슬롯 분리 및 덮어쓰기 전 백업 생성.
+- **에디터 `.docx` 뷰어, 고정 검색 및 크기 조절 패널**: 읽기 전용 `.docx` 미리보기, 기본 앱 열기, 고정 파일 필터 및 드래그 리사이저 추가.
+- **공식 웹사이트 개편 및 GitHub Pages 대응**: 스와이프 SPA 전환, `.html` 없는 URL, Theme Studio, 기술 사양, 법적 고지 페이지 및 6개 언어 지원.
+
+### Changed
+- **델타 프로필 전환 (Zero-IO)**: 프로필 전환 시 공유 모드를 디스크에 다시 쓰지 않고 즉시 전환.
+- **Xbox Game Pass 실행 및 멀티 드라이브 감지**: 5단계 WinGDK 실행 폴백 및 `.GamingRoot` / `ModifiableWindowsApps` 자동 감지 추가.
+- **에디터 및 덤프 동기화 개선**: 모드 폴더 아이콘·문서 아이콘 정비 및 `libraryfolders.vdf` 기반 Steam 경로 자동 감지 적용.
+- **Linux Wayland, Mesa EGL 및 DMA-BUF 보호**: AppImage 충돌 그래픽 라이브러리 제외 및 Nvidia/Wayland용 `WEBKIT_DISABLE_DMABUF_RENDERER=1` 적용.
+- **보안 강화**: 경로 순회(`..`) 차단, 로그 내 OAuth 토큰 마스킹 및 HTML 미리보기 무해화.
+
+### Fixed
+- **프로필 전환 시 활성 모드 손실 (`switch_profile`)**: 빈 프로필로 전환 전 필수 백업 및 `.pmm.json` 표준 ID 매칭 구현.
+- **3계층 하이브리드 라우팅 및 PalSchema 탐색 ("Palvolve")**: UE4SS `dlls/`·`Scripts/` 보존 및 `PalSchema/mods/<폴더>` 동적 감지 추가.
+- **FOMOD 다단계 `Recommended`, `SelectAtMostOne` 및 UI 번역**: 단계별 키로 권장 선택을 유지하고 체크박스 해제 및 마법사 UI 6개 언어화 적용.
+- **Nexus `nxm://` 썸네일 및 취소 오탐 토스트**: 설치 모달로 커버 이미지 전달 및 취소 시 잘못된 성공 토스트 수정.
+- **Pak 만료 오탐 및 `source_zip` 일관성**: 업데이트 및 라이브러리 설치 시 `source_zip` 메타데이터 보존.
+- **하이브리드 동반 Pak 라우팅 ("Pal Work Priority")**: UE4SS 규칙만 선언된 경우 동반 `.pak`을 `LogicMods/`로 정상 배치.
+
+---
+
 ## [1.7.3] - 2026-10-10
 
 ### Added
@@ -132,4 +158,4 @@
 무설치 포터블 버전 또는 인스톨러 버전 중 선택하여 사용할 수 있습니다:
 
 *   **포터블 버전 (Portable):** `palmodmanager.exe` 파일을 다운로드하세요. 원하는 폴더에 넣고 설치 과정 없이 바로 실행할 수 있습니다.
-*   **설치형 버전 (Setup Wizard):** `PalModManager_1.7.3_x64-setup.exe` 파일을 다운로드하고 마법사 안내에 따라 PC에 설치하세요.
+*   **설치형 버전 (Setup Wizard):** `PalModManager_1.7.4_x64-setup.exe` 파일을 다운로드하고 마법사 안내에 따라 PC에 설치하세요.

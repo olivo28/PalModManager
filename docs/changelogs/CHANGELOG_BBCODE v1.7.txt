@@ -1,3 +1,35 @@
+[size=5][b]PalModManager - Changelog v1.7.4 (2026-12-17)[/b][/size]
+
+[size=4][b]Added[/b][/size]
+[list]
+[*] [b]Native Auto-Updater:[/b] Cross-platform updates via GitHub Releases with live progress and a sidebar update indicator.
+[*] [b]In-App Changelog Viewer:[/b] Filterable, searchable release notes in 6 languages accessible from the sidebar and About dialog.
+[*] [b]Smart SaveGame & World Installer:[/b] Auto-detects [font=monospace]Level.sav[/font] world archives with isolated 32-char Hex slots and pre-overwrite backups.
+[*] [b]Editor .docx Viewer, Sticky Search & Resizable Panels:[/b] Safe read-only [font=monospace].docx[/font] preview, 1-click external open, sticky file filter, and draggable panel dividers.
+[*] [b]Redesigned Website & GitHub Pages Portal:[/b] High-contrast SPA portal with clean URLs, Theme Studio, technical specs, legal/credits page, and 6-language support.
+[/list]
+
+[size=4][b]Changed[/b][/size]
+[list]
+[*] [b]Delta Profile Switching (Zero-IO):[/b] Keeps shared mods untouched on disk when switching profiles for near-instant transitions.
+[*] [b]Xbox Game Pass Launch & Multi-Drive Detection:[/b] 5-tier WinGDK launch fallback and expanded [font=monospace].GamingRoot[/font] / [font=monospace]ModifiableWindowsApps[/font] drive detection.
+[*] [b]Editor & Dump Sync Polish:[/b] Folder icons for mods, document icons for text/[font=monospace].docx[/font] files, and automatic Steam library detection for UE4SS dumps.
+[*] [b]Linux Wayland, Mesa EGL & DMA-BUF Hardening:[/b] Excludes conflicting AppImage graphics libs and sets [font=monospace]WEBKIT_DISABLE_DMABUF_RENDERER=1[/font] on Nvidia/Wayland.
+[*] [b]Security Hardening:[/b] Blocks path traversal ([font=monospace]..[/font]) in profile/vault operations, redacts OAuth tokens in logs, and sanitizes HTML previews.
+[/list]
+
+[size=4][b]Fixed[/b][/size]
+[list]
+[*] [b]Profile Switching Mod Loss (switch_profile):[/b] Prevents active mods from being wiped without backup when switching to empty profiles and resolves [font=monospace].pmm.json[/font] sidecar IDs.
+[*] [b]Multi-Hybrid Routing & PalSchema Discovery ("Palvolve"):[/b] Preserves UE4SS [font=monospace]dlls/[/font] and [font=monospace]Scripts/[/font] subfolders and discovers [font=monospace]PalSchema/mods/<folder>[/font] dynamically.
+[*] [b]FOMOD Multi-Step Recommended, SelectAtMostOne & i18n:[/b] Preserves Recommended choices across steps, allows unchecking [font=monospace]SelectAtMostOne[/font] groups, and translates wizard UI.
+[*] [b]Nexus nxm:// Thumbnail & Cancel Toast:[/b] Forwards mod cover images on [font=monospace]nxm://[/font] installs and fixes the false success toast when cancelling.
+[*] [b]Stale PAK Detection & source_zip Consistency:[/b] Preserves [font=monospace]source_zip[/font] metadata across updates and library installs so PAK mods aren't falsely marked stale.
+[*] [b]Hybrid Workshop Companion PAK Routing ("Pal Work Priority"):[/b] Sweeps and routes companion [font=monospace].pak[/font] files in [font=monospace]LogicMods/[/font] when workshop rules only declare UE4SS.
+[/list]
+
+[hr]
+
 [size=5][b]PalModManager - Changelog v1.7.3 (2026-10-10)[/b][/size]
 
 [size=4][b]Added[/b][/size]
@@ -179,5 +211,5 @@ You can choose between the portable version or the full installer:
 
 [list]
 [*] [b]Portable Version:[/b] Download [font=monospace]palmodmanager.exe[/font]. You can place it in any folder and run it directly without installation.
-[*] [b]Installer Version:[/b] Download [font=monospace]PalModManager_1.7.3_x64-setup.exe[/font] and follow the setup wizard to install the application on your system.
+[*] [b]Installer Version:[/b] Download [font=monospace]PalModManager_1.7.4_x64-setup.exe[/font] and follow the setup wizard to install the application on your system.
 [/list]
